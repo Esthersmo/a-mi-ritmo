@@ -484,9 +484,59 @@ const PLACES = {
    ['bajar','Me paso de parada','Baja en la siguiente. Coge otro en dirección contraria.'],
    ['auriculares','Hay mucho ruido','Ponte los auriculares.'],
    ['telefono','Me pierdo','Pregunta a una persona que trabaja allí o llama a tu persona de confianza.'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]},
+ peluqueria:{l:'Ir a la peluquería',img:'peluqueria',
+  facts:[['Ruido',2,'Medio, por los secadores'],['Gente',1,'Poca si tienes cita'],['Tiempo','','30 a 60 minutos']],
+  bring:['monedero','llaves','telefono','auriculares'],
+  steps:[
+   ['citaprevia',{facil:'Pide cita.',claro:'Llama o ve a la peluquería para pedir cita.',detalle:'Llama o ve a la peluquería para pedir cita. Apunta el día y la hora en Mi día.'}],
+   ['peluqueria',{facil:'Ve a la peluquería.',claro:'Ve a la peluquería a tu hora y saluda.',detalle:'Ve a la peluquería un poco antes de tu hora. Saluda y di tu nombre.'}],
+   ['peluquero',{facil:'Di cómo quieres el pelo.',claro:'Explica cómo quieres el pelo.',detalle:'Explica cómo quieres el pelo. Puedes enseñar una foto en el móvil.'}],
+   ['lavarpelo',{facil:'Te lavan el pelo.',claro:'Te lavan el pelo. Di si el agua quema o está fría.',detalle:'Te lavan el pelo. Si el agua está muy caliente o muy fría, dilo.'}],
+   ['cortarpelo',{facil:'Te cortan el pelo.',claro:'Te cortan el pelo. Estate {quieto|quieta}.',detalle:'Te cortan el pelo. Mueve la cabeza solo cuando te lo pidan. Si algo te molesta, dilo.'}],
+   ['espejo',{facil:'Mírate en el espejo.',claro:'Mírate en el espejo y di si te gusta.',detalle:'Mírate en el espejo. Si quieres un cambio, dilo antes de terminar.'}],
+   ['pagotarj',{facil:'Paga y despídete.',claro:'Paga y despídete.',detalle:'Paga con dinero o con tarjeta. Despídete al salir.'}]],
+  planB:[
+   ['tapones','El secador hace mucho ruido','Pide que lo pongan más bajo. Puedes ponerte los auriculares.'],
+   ['tocar','No me gusta que me toquen','Díselo antes de empezar: «Avísame antes de tocarme».'],
+   ['hablar','No me gusta cómo queda','Di con calma: «¿Me lo puedes cortar un poco más?».'],
+   ['nervioso','Me pongo {nervioso|nerviosa}','Respira despacio. Usa el botón Respirar.','breath'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]},
+ banco:{l:'Ir al banco',img:'banco',
+  facts:[['Ruido',1,'Poco'],['Gente',2,'Más por la mañana'],['Tiempo','','15 a 30 minutos']],
+  bring:['carnet','tarjeta','documento','llaves','telefono'],
+  steps:[
+   ['carnet',{facil:'Coge el DNI.',claro:'Coge el DNI y la tarjeta del banco.',detalle:'Coge el DNI, la tarjeta del banco y los papeles que te hayan pedido.'}],
+   ['banco',{facil:'Ve al banco.',claro:'Ve al banco en su horario.',detalle:'Ve al banco. Muchos solo abren por la mañana. Míralo antes.'}],
+   ['turno',{facil:'Coge número y espera.',claro:'Coge número en la máquina y espera tu turno.',detalle:'Coge número en la máquina. Espera {sentado|sentada} hasta que salga tu número en la pantalla.'}],
+   ['recep',{facil:'Di qué necesitas.',claro:'Saluda y di qué necesitas hacer.',detalle:'Saluda y di qué necesitas hacer. Enseña el DNI si te lo piden. Puedes llevarlo escrito en una nota.'}],
+   ['firmar',{facil:'Lee y firma.',claro:'Lee los papeles y firma solo si lo entiendes.',detalle:'Lee los papeles antes de firmar. Si no entiendes algo, pregunta. No firmes con prisa.'}],
+   ['documento',{facil:'Guarda los papeles.',claro:'Guarda los papeles y vuelve a casa.',detalle:'Guarda los papeles que te den en un sitio seguro. Vuelve a casa.'}]],
+  planB:[
+   ['cajeroauto','Solo quiero sacar dinero','Usa el cajero automático. Tapa el número secreto con la mano.'],
+   ['hablar','No entiendo lo que me dicen','Di: «¿Me lo puedes explicar más despacio?».'],
+   ['firmar','Me piden firmar con prisa','Di: «Me lo llevo a casa para leerlo con calma».'],
+   ['nervioso','Me pongo {nervioso|nerviosa}','Respira despacio. Usa el botón Respirar.','breath'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]},
+ ayto:{l:'Hacer un trámite en el ayuntamiento',img:'ayto',
+  facts:[['Ruido',1,'Poco'],['Gente',2,'A veces mucha'],['Tiempo','','30 a 60 minutos']],
+  bring:['carnet','documento','llaves','telefono','agua'],
+  steps:[
+   ['citaprevia',{facil:'Pide cita.',claro:'Pide cita por teléfono o por internet.',detalle:'Pide cita por teléfono o por internet. Pregunta qué papeles tienes que llevar.'}],
+   ['carnet',{facil:'Prepara el DNI y los papeles.',claro:'Prepara el DNI y los papeles que te han pedido.',detalle:'El día antes, prepara el DNI y los papeles que te han pedido. Guárdalos juntos en una carpeta.'}],
+   ['ayto',{facil:'Ve al ayuntamiento.',claro:'Ve al ayuntamiento un poco antes de tu cita.',detalle:'Ve al ayuntamiento 10 minutos antes de tu cita. Pregunta en información dónde tienes que ir.'}],
+   ['turno',{facil:'Espera tu turno.',claro:'Coge número si hay y espera tu turno.',detalle:'Coge número si hay máquina. Espera hasta que salga tu número o te llamen.'}],
+   ['recep',{facil:'Explica qué necesitas.',claro:'En la mesa, explica qué necesitas.',detalle:'En la mesa, saluda y explica qué necesitas. Da el DNI y los papeles.'}],
+   ['formulario',{facil:'Rellena y firma.',claro:'Rellena el papel y fírmalo.',detalle:'Rellena el papel con tus datos y fírmalo. Si no sabes qué poner, pide ayuda.'}],
+   ['documento',{facil:'Guarda el justificante.',claro:'Guarda el papel que te den.',detalle:'Guarda el papel que te den. Es el justificante de que has hecho el trámite.'}]],
+  planB:[
+   ['documento','Me falta un papel','Pregunta qué falta. Pide otra cita para volver.'],
+   ['formulario','No sé rellenar el papel','Pide ayuda en la mesa. Di: «¿Me ayudas a rellenarlo?».'],
+   ['esperar','Tengo que esperar mucho','Lleva algo que te guste: música o agua.'],
+   ['nervioso','Me pongo {nervioso|nerviosa}','Respira despacio. Usa el botón Respirar.','breath'],
    ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]}
 };
-const BRING_L = {tarjeta:'Tarjeta sanitaria',llaves:'Llaves',telefono:'Móvil',agua:'Agua',tapones:'Tapones',billete:'Billete o tarjeta',auriculares:'Auriculares',lista:'Lista de la compra',monedero:'Dinero o tarjeta',bolsa:'Bolsa',receta:'Receta',entrada:'Entrada',billtren:'Billete de metro o tren'};
+const BRING_L = {tarjeta:'Tarjeta sanitaria',llaves:'Llaves',telefono:'Móvil',agua:'Agua',tapones:'Tapones',billete:'Billete o tarjeta',auriculares:'Auriculares',lista:'Lista de la compra',monedero:'Dinero o tarjeta',bolsa:'Bolsa',receta:'Receta',entrada:'Entrada',billtren:'Billete de metro o tren',carnet:'DNI',documento:'Papeles'};
 
 const PLANB_DEFAULT = [
  ['tapones','Hay mucho ruido','Ponte los tapones o los cascos. Puedes salir fuera un momento.'],
