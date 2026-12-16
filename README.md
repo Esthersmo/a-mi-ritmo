@@ -26,6 +26,9 @@ Es un **prototipo**: sirve para probar la app con personas usuarias.
 Abre esta dirección en la tablet o el móvil:
 https://esthersmo.github.io/a-mi-ritmo/
 
+(Esta dirección funciona cuando GitHub Pages está activado:
+Settings → Pages → Branch: `main` → Save.)
+
 **Opción 2. En tu ordenador**
 1. Descarga el archivo `index.html`.
 2. Ábrelo con el navegador (Chrome, Edge, Safari o Firefox).
