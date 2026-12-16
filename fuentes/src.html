@@ -1,0 +1,1934 @@
+<title>A mi ritmo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: una pantalla cada vez; barra fija con Volver, Inicio, título, voz y ajustes; texto alineado a la izquierda; botones grandes */
+:root{
+  --bg:#F7F6F2; --surface:#FFFFFF; --ink:#1F2A33; --muted:#4A5560; --line:#D5D2C8;
+  --teal:#1E6E6A; --teal-dark:#134A47; --teal-soft:#E3EFEE; --on-teal:#FFFFFF;
+  --amber:#E7A33E; --amber-soft:#FBEBD3; --amber-ink:#8A500C;
+  --help:#1F2A33; --on-help:#FFFFFF;
+  --font:'Atkinson Hyperlegible', 'Verdana', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#161B1F; --surface:#20272D; --ink:#EEF1EF; --muted:#B8C1C6; --line:#3A444B;
+  --teal:#62B8B1; --teal-dark:#8FD0CA; --teal-soft:#1F3634; --on-teal:#0E1A19;
+  --amber:#F0B65A; --amber-soft:#3A2E1C; --amber-ink:#F5C77E; --help:#EEF1EF; --on-help:#161B1F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#161B1F; --surface:#20272D; --ink:#EEF1EF; --muted:#B8C1C6; --line:#3A444B;
+  --teal:#62B8B1; --teal-dark:#8FD0CA; --teal-soft:#1F3634; --on-teal:#0E1A19;
+  --amber:#F0B65A; --amber-soft:#3A2E1C; --amber-ink:#F5C77E; --help:#EEF1EF; --on-help:#161B1F; color-scheme:dark }
+
+[hidden]{display:none!important}
+html,body{height:100%}
+html.big{font-size:118%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.25rem;line-height:1.45}
+*{box-sizing:border-box}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--amber);outline-offset:3px}
+button:disabled{cursor:default}
+
+#app{min-height:100%;max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:1.5rem;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:1.25rem 2rem}
+@media (min-width:700px){#app{padding-left:max(40px, env(safe-area-inset-left, 0px));padding-right:max(40px, env(safe-area-inset-right, 0px))}}
+main{display:flex;flex-direction:column;gap:1.25rem;flex:1}
+
+.bar{display:flex;align-items:center;gap:.75rem}
+.bar h1{flex:1 1 auto;margin:0 0 0 .5rem;font-size:clamp(1.5rem,3.6vw,2.4rem);line-height:1.1;text-wrap:balance;min-width:0}
+.sq{width:88px;height:88px;flex:none;border-radius:22px;border:2px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center}
+.nav{height:88px;flex:none;padding:0 1.3rem 0 1rem;border-radius:22px;border:2px solid var(--line);background:var(--surface);display:flex;align-items:center;gap:.5rem;font-size:1.3rem;font-weight:700}
+.ico{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (max-width:820px){.nav span{display:none}.nav{width:88px;padding:0;justify-content:center}}
+@media (max-width:560px){.sq,.nav{width:60px;height:60px;border-radius:16px}.bar{gap:.4rem}.ico{width:30px;height:30px}}
+
+h2.t{margin:0;font-size:clamp(1.9rem,4.5vw,2.8rem);line-height:1.15;text-wrap:balance}
+.lead{margin:0;font-size:clamp(1.3rem,3vw,1.6rem);color:var(--muted);max-width:40em}
+.msg{min-height:1.6em;margin:0;font-size:clamp(1.3rem,3vw,1.6rem);font-weight:700}
+.note{margin:0;font-size:1rem;color:var(--muted)}
+.headrow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem}
+
+/* Botones */
+.row{display:flex;flex-wrap:wrap;gap:1rem}
+.btn{min-height:88px;padding:0 1.8rem;border-radius:22px;border:2px solid var(--line);background:var(--surface);font-size:1.45rem;font-weight:700;display:inline-flex;align-items:center;gap:.7rem;text-align:left}
+a.btn{color:var(--ink)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.btn.primary:hover{background:var(--teal-dark);border-color:var(--teal-dark)}
+.btn .ico{width:32px;height:32px}
+.btn.small{min-height:60px;font-size:1.15rem;padding:0 1.2rem}
+.helpbtn{min-height:88px;border-radius:22px;border:none;background:var(--help);color:var(--on-help);font-size:1.5rem;font-weight:700;display:flex;align-items:center;justify-content:flex-start;gap:1rem;padding:0 1.5rem;width:100%}
+.helpbtn img{width:64px;height:64px;background:#fff;border-radius:12px;padding:4px}
+
+/* Menú de inicio */
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+@media (max-width:640px){.menu{grid-template-columns:1fr}}
+.choice{background:var(--surface);border:3px solid var(--teal);border-radius:26px;padding:1.4rem 1.5rem;display:flex;align-items:center;gap:1.25rem;min-height:150px;text-align:left}
+.choice .badge{width:96px;height:96px;flex:none;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.choice .badge svg{width:58px;height:58px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.choice strong{display:block;font-size:1.9rem;line-height:1.1}
+.choice span.sub{display:block;font-size:1.2rem;color:var(--muted);margin-top:.3rem}
+.choice.optional{border-color:var(--line)}
+.b-teal{background:var(--teal-soft);color:var(--teal)}
+.b-amber{background:var(--amber-soft);color:var(--amber-ink)}
+
+/* Pictogramas ARASAAC: siempre sobre blanco para que se vean igual en tema oscuro */
+.pic{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.1rem}
+@media (max-width:440px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}}
+.tile{background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:.9rem .9rem 1rem;display:flex;flex-direction:column;align-items:stretch;gap:.6rem;min-height:180px}
+.tile .pic{width:min(130px,100%);margin:0 auto}
+.tile b{font-size:1.4rem;line-height:1.15}
+.tile:hover{border-color:var(--teal)}
+.tile[aria-pressed="true"]{border-color:var(--teal);border-width:3px;background:var(--teal-soft)}
+
+/* Pictograma grande */
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2rem;align-items:center;flex:1}
+@media (max-width:760px){.detail{grid-template-columns:1fr}}
+.stage{background:#fff;border:3px solid var(--teal);border-radius:32px;padding:1.25rem;width:min(400px,100%);aspect-ratio:1;justify-self:center;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage .pic{border-radius:0}
+.dtext{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.dtext h2{margin:0;font-size:clamp(2.2rem,5.5vw,3.2rem);line-height:1.1}
+.dtext .phrase{margin:0;font-size:clamp(1.35rem,3vw,1.75rem);max-width:28em}
+
+/* Movimiento: solo al pulsar "Ver movimiento", 3 veces y se para */
+.play.m-bob{animation:bob 1.6s ease-in-out 3}
+.play.m-drive{animation:drive 1.8s ease-in-out 3}
+.play.m-sway{animation:sway 1.8s ease-in-out 3}
+.play.m-pulse{animation:pulse 1.6s ease-in-out 3}
+.play.m-buzz{animation:buzz .5s ease-in-out 6}
+.play.m-breathe{animation:pulse 2.6s ease-in-out 3}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes drive{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes buzz{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion: reduce){.play{animation:none!important}}
+
+/* Práctica de pasos */
+.progress{display:flex;align-items:center;gap:.5rem;font-size:1.15rem;color:var(--muted)}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}
+.dot.done{background:var(--teal);border-color:var(--teal)}
+.dot.now{border-color:var(--teal);border-width:4px}
+.options,.pool,.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+@media (max-width:440px){.options,.pool,.slots{gap:.6rem}}
+.opt{background:var(--surface);border:3px solid var(--line);border-radius:22px;padding:.8rem;display:flex;flex-direction:column;gap:.45rem;min-height:170px;text-align:left}
+.opt .pic{width:min(120px,100%);margin:0 auto}
+.opt b{font-size:1.2rem;line-height:1.15}
+.slot{border:3px dashed var(--line);border-radius:22px;min-height:190px;display:flex;flex-direction:column;gap:.4rem;padding:.7rem}
+.slot .num{width:48px;height:48px;border-radius:50%;background:var(--amber-soft);color:var(--amber-ink);font-size:1.5rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.slot.filled{border-style:solid;border-color:var(--teal);background:var(--surface)}
+.slot .pic{width:min(100px,100%);margin:0 auto}
+.slot b{font-size:1.1rem;line-height:1.15}
+
+/* Comunicar */
+.phrasebar{position:sticky;top:0;z-index:2;background:var(--bg);padding:.6rem 0 1rem;display:flex;flex-direction:column;gap:.8rem;border-bottom:2px solid var(--line)}
+.chips{min-height:104px}
+.chip{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:.3rem .8rem .3rem .3rem;display:flex;align-items:center;gap:.5rem;font-size:1.3rem;font-weight:700;text-align:left}
+.chip img{width:72px;height:72px;background:#fff;border-radius:10px;object-fit:contain}
+button.chip:hover{border-color:var(--teal)}
+h2.h{margin:.3rem 0 0;font-size:1.5rem}
+@media (max-width:560px){.tray.chips{flex-wrap:nowrap;overflow-x:auto;min-height:92px}.chip{flex:none;font-size:1.1rem}.chip img{width:56px;height:56px}.phrasebar .row{gap:.5rem}.phrasebar .btn{min-height:60px;font-size:1.1rem;padding:0 .9rem}}
+
+/* Fotos propias, botón de mantener pulsado, pie de ayuda */
+img.photo{object-fit:cover;background:#E9E6DD}
+.stage img.photo{width:100%;height:100%;border-radius:20px}
+.tile.add{border-style:dashed;align-items:center;justify-content:center;color:var(--teal)}
+.tile.add svg{width:84px;height:84px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;align-self:flex-start}
+.hold .hf{position:absolute;inset:0 auto 0 0;width:0;background:var(--teal-soft)}
+.hold.on .hf{width:100%;transition:width 2.5s linear}
+.hold .ht{position:relative}
+#foot{margin-top:auto;display:flex;gap:.75rem;align-items:stretch}
+#foot .helpbtn{flex:1 1 auto;width:auto}
+#noEnt{flex:none;border-radius:22px;border:2px dashed var(--line);background:var(--surface);font-weight:700;font-size:1.1rem;padding:0 1rem;max-width:11rem;line-height:1.2}
+/* Semáforo */
+.sem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;max-width:860px}
+.sem button{min-height:88px;border-radius:20px;border:3px solid var(--line);background:var(--surface);display:flex;align-items:center;gap:.7rem;padding:.6rem .9rem;font-size:1.25rem;font-weight:700;text-align:left}
+.sem .lamp{width:40px;height:40px;flex:none}
+.sem button[data-s=verde]{border-color:#2E8B57}.sem button[data-s=ambar]{border-color:var(--amber)}.sem button[data-s=rojo]{border-color:#C8452F}
+@media (max-width:560px){.sem{gap:.5rem}.sem button{flex-direction:column;justify-content:center;text-align:center;font-size:1.05rem;min-height:96px;gap:.35rem;padding:.5rem}.sem .lamp{width:34px;height:34px}#noEnt{font-size:1rem;max-width:7.5rem;border-radius:18px}}
+/* Sentidos */
+.count{display:flex;gap:.6rem;flex-wrap:wrap}
+.count i{width:46px;height:46px;border-radius:50%;border:3px solid var(--teal);background:var(--surface)}
+.count i.on{background:var(--teal)}
+
+/* Entrevistas */
+.ivq{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.25rem;align-items:center}
+.ivwho{display:flex;flex-direction:column;align-items:center;gap:.4rem;width:140px;text-align:center}
+.ivwho img{width:120px;height:120px;background:#fff;border-radius:18px;border:2px solid var(--line)}
+.ivwho b{font-size:1.05rem;line-height:1.2}
+.bubble{position:relative;margin:0;background:var(--surface);border:3px solid var(--teal);border-radius:24px;padding:1.1rem 1.4rem;font-size:clamp(1.4rem,3.4vw,1.9rem);font-weight:700;line-height:1.3}
+.ivopt{background:var(--surface);border:3px solid var(--line);border-radius:20px;padding:1rem 1.25rem;min-height:72px;text-align:left;font-size:1.3rem;line-height:1.35}
+.ivopt:hover{border-color:var(--teal)}
+.ivopt[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+@media (max-width:560px){.ivq{grid-template-columns:1fr;gap:.6rem}.ivwho{flex-direction:row;width:auto;text-align:left}.ivwho img{width:64px;height:64px}.ivopt{font-size:1.15rem}}
+
+/* Mi día */
+.when{font-size:1.2rem;font-weight:700;color:var(--amber-ink);background:var(--amber-soft);border-radius:10px;padding:.2rem .7rem;align-self:flex-start}
+.daynow{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:1.5rem;align-items:center;background:var(--surface);border:3px solid var(--teal);border-radius:28px;padding:1.25rem}
+.daynow .stage{width:100%;border-width:2px;border-radius:22px}
+@media (max-width:640px){.daynow{grid-template-columns:1fr}.daynow .stage{width:min(220px,100%)}}
+.dayrow{display:grid;grid-template-columns:4.2rem 64px minmax(0,1fr) auto;gap:.9rem;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:.6rem .9rem;text-align:left;font:inherit;color:inherit;width:100%}
+.dayrow time{font-weight:700;font-variant-numeric:tabular-nums;font-size:1.25rem}
+.dayrow img{width:64px;height:64px;background:#fff;border-radius:10px;object-fit:contain}
+.dayrow img.photo{object-fit:cover}
+.dayrow b{font-size:1.3rem}
+.dayrow .tag{font-size:1rem;font-weight:700;color:var(--muted)}
+.dayrow[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal)}
+.dayrow[aria-pressed="true"] .tag{color:var(--teal-dark)}
+.dayrow.nopic{grid-template-columns:4.2rem minmax(0,1fr) auto}
+.daynow.nopic{grid-template-columns:1fr}
+.planitem.nopic{grid-template-columns:1fr!important}
+.planitem.ivmine{grid-template-columns:minmax(0,1fr) auto}
+@media (max-width:560px){.planitem.ivmine{grid-template-columns:1fr!important}}
+.dayrow.cur{border-color:var(--amber);border-width:3px}
+.days{display:flex;flex-wrap:wrap;gap:.4rem}
+.days button{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:1.1rem}
+.days button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem;margin-top:.6rem}
+.pickgrid .tile{min-height:0;padding:.5rem;gap:.3rem}
+.pickgrid .tile .pic{width:72px}
+.pickgrid .tile b{font-size:1rem}
+.notice{display:grid;grid-template-columns:64px minmax(0,1fr);gap:1rem;align-items:center;background:var(--amber-soft);border:3px solid var(--amber);border-radius:22px;padding:.9rem 1.1rem}
+.notice img{width:64px;height:64px;background:#fff;border-radius:12px;object-fit:contain}
+.notice b{font-size:1.4rem;display:block}
+.notice p{margin:.1rem 0 0;font-size:1.1rem}
+.notice .row{grid-column:1/-1}
+@media (max-width:560px){.dayrow.nopic{grid-template-columns:3.6rem minmax(0,1fr)}.dayrow.nopic .tag{grid-column:2}.dayrow{grid-template-columns:3.6rem 52px minmax(0,1fr);gap:.6rem}.dayrow img{width:52px;height:52px}.dayrow .tag{grid-column:3}.dayrow b{font-size:1.15rem}}
+
+
+/* Opinión */
+.faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;max-width:720px}
+.face{background:var(--surface);border:3px solid var(--line);border-radius:22px;padding:1rem .5rem;display:flex;flex-direction:column;align-items:center;gap:.4rem;min-height:160px;justify-content:center}
+.face svg{width:80px;height:80px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.face b{font-size:1.35rem}
+.face[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+
+/* Cuerpo y energía */
+.sugg{background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:1.25rem 1.5rem;font-size:clamp(1.35rem,3vw,1.7rem);max-width:30em}
+.log{display:flex;flex-direction:column;gap:.6rem}
+.bars{display:flex;flex-direction:column;gap:.55rem;max-width:720px}
+.barrow{display:grid;grid-template-columns:56px minmax(0,8rem) minmax(0,1fr) 2.5rem;align-items:center;gap:.75rem;font-size:1.15rem}
+.barrow img{width:56px;height:56px;background:#fff;border-radius:10px}
+.track{height:22px;border-radius:11px;background:var(--teal-soft);overflow:hidden}
+.fill{height:100%;background:var(--teal);border-radius:11px}
+.barrow .n{font-variant-numeric:tabular-nums;text-align:right}
+.entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem;max-width:720px}
+.entries li{display:flex;gap:1rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.4rem .8rem;font-size:1.15rem}
+.entries img{width:44px;height:44px;background:#fff;border-radius:8px}
+.entries time{font-variant-numeric:tabular-nums;color:var(--muted);min-width:7.5em}
+
+/* Respirar */
+.breath{display:flex;flex-direction:column;align-items:flex-start;gap:1.25rem}
+.circle-wrap{width:min(300px,80vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.circle{width:55%;aspect-ratio:1;border-radius:50%;background:var(--teal-soft);border:4px solid var(--teal);transition:width 4s ease-in-out}
+.circle.in{width:100%}
+.calm .circle{transition:none}
+
+/* Antes de ir */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.fact{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.5rem}
+.fact b{font-size:1.15rem;color:var(--muted);font-weight:400}
+.fact span{font-size:1.5rem;font-weight:700}
+.level{display:flex;gap:6px}
+.level i{width:34px;height:14px;border-radius:7px;background:var(--line)}
+.level i.on{background:var(--amber)}
+.check{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.plan{display:flex;flex-direction:column;gap:.9rem;max-width:860px}
+.planitem{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:1rem;display:grid;grid-template-columns:88px minmax(0,1fr);gap:1rem;align-items:center}
+.planitem img{width:88px;height:88px;background:#fff;border-radius:12px}
+.planitem b{display:block;font-size:1.35rem}
+.planitem p{margin:.2rem 0 0;font-size:1.2rem}
+.example{display:inline-block;font-size:1rem;background:var(--amber-soft);color:var(--amber-ink);border-radius:8px;padding:.15rem .6rem;font-weight:700}
+
+/* Tarjeta de ayuda */
+.helpcard{background:var(--help);color:var(--on-help);border-radius:32px;padding:2rem;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:2rem;align-items:center}
+@media (max-width:640px){.helpcard{grid-template-columns:1fr}}
+.helpcard img{width:100%;max-width:220px;background:#fff;border-radius:20px}
+.helpcard p{margin:0;font-size:clamp(1.5rem,3.6vw,2.1rem);line-height:1.3}
+.helpcard p.big{font-size:clamp(2rem,5vw,3rem);font-weight:700;line-height:1.15}
+
+/* Ajustes */
+.settings{display:flex;flex-direction:column;gap:1rem;max-width:860px}
+.set{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.set b{font-size:1.4rem}
+.set p{margin:.15rem 0 0;color:var(--muted);font-size:1.1rem}
+.toggle,.seg button{min-height:68px;min-width:120px;border-radius:18px;border:2px solid var(--line);background:var(--bg);font-size:1.3rem;font-weight:700;padding:0 1.1rem}
+.toggle[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:1.2rem;display:flex;flex-direction:column;gap:.8rem}
+.panel h2{margin:0;font-size:1.35rem}
+.panel table{width:100%;border-collapse:collapse;font-size:1rem;font-variant-numeric:tabular-nums}
+.panel th,.panel td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.panel p{margin:0;font-size:1rem;color:var(--muted)}
+.credit{font-size:1rem;color:var(--muted);margin:0}
+.field{display:block;width:100%;margin-top:.6rem;min-height:64px;padding:.6rem .9rem;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.35rem}
+.field:focus-visible{outline:4px solid var(--amber);outline-offset:2px}
+.money{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.8rem}
+.coin{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:.4rem;min-height:96px;display:flex;align-items:center;justify-content:center}
+.coin img{width:100%;max-width:96px;height:auto;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}
+.coin.small{min-height:0;width:72px;padding:.25rem}
+.tray{display:flex;flex-wrap:wrap;gap:.5rem;min-height:84px;align-items:center;background:var(--teal-soft);border-radius:18px;padding:.6rem}
+.choice{min-height:120px}
+.credit a{color:var(--teal)}
+.thumb{width:120px;height:120px}
+
+/* Móvil: cabecera en dos filas, una columna, botón de ayuda siempre a mano abajo */
+@media (max-width:560px){
+  body{font-size:1.15rem}
+  #app{gap:1rem;padding-block:.75rem 0}
+  .bar{flex-wrap:wrap;row-gap:.5rem}
+  .bar h1{order:5;flex-basis:100%;margin:0;font-size:1.75rem}
+  #btnSay{margin-left:auto}
+  h2.t{font-size:1.9rem}
+  .btn{min-height:64px;font-size:1.25rem;padding:0 1.2rem}
+  .row{gap:.7rem}
+  .choice{min-height:96px;padding:1rem;gap:1rem;border-radius:22px}
+  .choice .badge{width:72px;height:72px;border-radius:18px}
+  .choice .badge svg{width:44px;height:44px}
+  .choice strong{font-size:1.5rem}
+  .choice span.sub{font-size:1.05rem}
+  .tile{min-height:0}
+  .tile b{font-size:1.2rem}
+  .stage{width:min(240px,100%);border-radius:24px;padding:.75rem}
+  .detail{gap:1.25rem}
+  .dtext h2{font-size:1.9rem}
+  #foot{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:.6rem 0 calc(.75rem + env(safe-area-inset-bottom, 0px))}
+  .helpbtn{min-height:64px;font-size:1.3rem;border-radius:18px}
+  .helpbtn img{width:48px;height:48px}
+  .helpcard{padding:1.25rem;gap:1rem;border-radius:24px}
+  .helpcard img{max-width:110px}
+  .planitem{grid-template-columns:64px minmax(0,1fr)!important;padding:.8rem;gap:.8rem}
+  .planitem img{width:64px;height:64px}
+  .planitem > .row{grid-column:1/-1}
+  .thumb{width:64px;height:64px}
+  .slots,.pool{grid-template-columns:1fr!important;gap:.6rem}
+  .slot{min-height:76px;flex-direction:row;align-items:center;gap:.8rem}
+  .slot .pic{width:56px;margin:0;flex:none}
+  .pool .opt{min-height:0;flex-direction:row;align-items:center;gap:.8rem}
+  .pool .opt .pic{width:72px;margin:0;flex:none}
+  .pool .opt b{font-size:1.2rem}
+  .set{padding:.9rem 1rem}
+  .set b{font-size:1.25rem}
+  .toggle,.seg button{min-height:60px;min-width:96px;font-size:1.15rem}
+  .money{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .coin{min-height:76px}
+  .sugg{padding:1rem 1.1rem}
+}
+</style>
+
+<div id="app">
+  <header class="bar">
+    <button class="nav" id="btnBack" type="button" hidden aria-label="Volver">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><span>Volver</span>
+    </button>
+    <button class="nav" id="btnHome" type="button" hidden aria-label="Inicio">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Inicio</span>
+    </button>
+    <h1 id="title">A mi ritmo</h1>
+    <button class="sq" id="btnSay" type="button" aria-label="Escuchar esta pantalla">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    </button>
+    <button class="sq" id="btnSet" type="button" aria-label="Ajustes">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg>
+    </button>
+  </header>
+  <div id="notice" class="notice" hidden role="status"><img id="nImg" alt=""><div><b id="nT"></b><p id="nP"></p></div>
+    <div class="row"><button class="btn small primary" type="button" id="nSee">Ver Mi día</button><button class="btn small" type="button" id="nOk">Vale</button></div></div>
+  <main id="screen"></main>
+  <footer id="foot"><button class="helpbtn" type="button" id="toHelp"><img id="helpImg" alt="">Necesito ayuda</button><button type="button" id="noEnt" hidden>No lo entiendo</button></footer>
+</div>
+
+<script>
+document.documentElement.lang = 'es';
+const IMG = /*IMGS*/{};
+const CREDIT = 'Pictogramas: Sergio Palao. Origen: ARASAAC (https://arasaac.org). Licencia: CC BY-NC-SA. Propiedad: Gobierno de Aragón (España).';
+
+/* ---------- Contenido (tres niveles de texto) ---------- */
+const P = {
+ comer:{w:'comer',l:'Comer',m:'bob',f:{facil:'Voy a comer.',claro:'Es la hora de comer. Me siento a la mesa.',detalle:'Es la hora de comer. Me lavo las manos, me siento a la mesa y como sin prisa.'}},
+ beber:{w:'beber agua',l:'Beber',m:'bob',f:{facil:'Quiero beber agua.',claro:'Tengo sed. Quiero beber agua.',detalle:'Tengo sed. Bebo un vaso de agua. Beber agua durante el día es bueno para el cuerpo.'}},
+ ducha:{w:'ducharme',l:'Ducharse',m:'sway',f:{facil:'Me voy a duchar.',claro:'Es la hora de la ducha. Preparo la toalla y la ropa.',detalle:'Me voy a duchar. Antes preparo la toalla y la ropa limpia. Miro que el agua no queme.'}},
+ manos:{w:'lavarme las manos',l:'Lavarse las manos',m:'sway',f:{facil:'Me lavo las manos.',claro:'Me lavo las manos con agua y jabón.',detalle:'Me lavo las manos con agua y jabón antes de comer y después de ir al baño.'}},
+ dormir:{w:'dormir',l:'Dormir',m:'breathe',f:{facil:'Voy a dormir.',claro:'Tengo sueño. Me voy a la cama.',detalle:'Es la hora de dormir. Apago las pantallas, me pongo el pijama y me voy a la cama.'}},
+ bus:{w:'ir en autobús',l:'Autobús',m:'drive',f:{facil:'Voy en autobús.',claro:'Voy a coger el autobús. Llevo el billete.',detalle:'Voy a coger el autobús. Llevo el billete o la tarjeta y miro el número de la línea.'}},
+ trabajo:{w:'trabajar',l:'Trabajar',m:'bob',f:{facil:'Voy a trabajar.',claro:'Hoy voy al trabajo.',detalle:'Hoy voy al trabajo. Miro mi horario para saber a qué hora empiezo y a qué hora termino.'}},
+ medico:{w:'ir al médico',l:'Médico',m:'pulse',f:{facil:'Voy al médico.',claro:'Tengo cita con el médico.',detalle:'Tengo cita con el médico. Llevo la tarjeta sanitaria y llego un poco antes de la hora.'}},
+ comprar:{w:'comprar',l:'Comprar',m:'sway',f:{facil:'Voy a comprar.',claro:'Voy a la tienda a comprar.',detalle:'Voy a la tienda a comprar. Llevo la lista de la compra y el dinero o la tarjeta.'}},
+ telefono:{w:'llamar por teléfono',l:'Teléfono',m:'buzz',f:{facil:'Quiero llamar por teléfono.',claro:'Quiero hablar por teléfono con alguien.',detalle:'Quiero llamar por teléfono. Busco el nombre de la persona en mis contactos y pulso llamar.'}},
+ ayudar:{w:'ayuda',l:'Ayuda',m:'pulse',f:{facil:'Necesito ayuda.',claro:'Necesito ayuda, por favor.',detalle:'Necesito ayuda, por favor. Hábleme despacio y con frases cortas.'}},
+ pasear:{w:'pasear',l:'Pasear',m:'drive',f:{facil:'Salgo a pasear.',claro:'Salgo a pasear un rato.',detalle:'Salgo a pasear un rato. Llevo las llaves y el móvil.'}}
+};
+const ORDER = Object.keys(P);
+
+const BODY = {
+ comer:{l:'Hambre',t:'Tengo hambre.',s:{facil:'Come algo.',claro:'Come algo sencillo, como fruta o un bocadillo.',detalle:'Mira la hora. Si falta poco para comer, espera un poco. Si falta mucho, come algo sencillo, como fruta o un bocadillo.'}},
+ beber:{l:'Sed',t:'Tengo sed.',s:{facil:'Bebe agua.',claro:'Bebe un vaso de agua.',detalle:'Bebe un vaso de agua. Si haces deporte o hace calor, bebe más a menudo.'}},
+ vater:{l:'Baño',t:'Tengo ganas de ir al baño.',s:{facil:'Ve al baño ahora.',claro:'Ve al baño ahora. No esperes.',detalle:'Ve al baño ahora. Esperar mucho puede doler. Si estás fuera de casa, pregunta dónde está el baño.'}},
+ cansado:{l:'Cansancio',t:'Estoy {cansado|cansada}.',s:{facil:'Descansa un rato.',claro:'Para y descansa un rato.',detalle:'Para y descansa un rato en un sitio tranquilo. Si estás {cansado|cansada} muchos días seguidos, cuéntaselo a tu médico.'}},
+ dolor:{l:'Dolor',t:'Me duele algo.',s:{facil:'Dile a alguien que te duele.',claro:'Dile a una persona de confianza dónde te duele.',detalle:'Dile a una persona de confianza dónde te duele y desde cuándo. Si te duele mucho, pide ayuda o llama al 112.'}},
+ tapones:{l:'Mucho ruido',t:'Hay mucho ruido.',s:{facil:'Busca un sitio tranquilo.',claro:'Busca un sitio tranquilo. Ponte tapones o cascos.',detalle:'Busca un sitio con menos ruido. Ponte tapones o cascos. Puedes salir un momento y volver cuando estés mejor.'}},
+ nervioso:{l:'Nervios',t:'Estoy {nervioso|nerviosa}.',breath:true,s:{facil:'Respira despacio.',claro:'Para un momento y respira despacio.',detalle:'Para un momento. Respira despacio varias veces. Si puedes, ve a un sitio tranquilo.'}},
+ tranquilo:{l:'Estoy bien',t:'Estoy bien.',s:{facil:'Sigue con tu día.',claro:'Estás bien. Sigue con lo que hacías.',detalle:'Estás bien. Sigue con lo que hacías. Puedes volver aquí cuando notes algo.'}}
+};
+const BODY_ORDER = Object.keys(BODY);
+
+const PLACES = {
+ medico:{l:'Ir al médico',img:'csalud',
+  facts:[['Ruido',2,'Medio'],['Gente',2,'A veces mucha'],['Tiempo','','30 a 60 minutos']],
+  bring:['tarjeta','llaves','telefono','agua','tapones'],
+  steps:[
+   ['tarjeta',{facil:'Coge la tarjeta sanitaria.',claro:'Antes de salir, coge la tarjeta sanitaria.',detalle:'Antes de salir de casa, coge la tarjeta sanitaria y mira la hora de la cita.'}],
+   ['csalud',{facil:'Ve al centro de salud.',claro:'Ve al centro de salud. Llega un poco antes.',detalle:'Ve al centro de salud. Llega 10 minutos antes de la cita.'}],
+   ['salaespera',{facil:'Siéntate en la sala de espera.',claro:'Busca tu consulta y siéntate en la sala de espera.',detalle:'Busca el número de tu consulta en los carteles. Siéntate en la sala de espera.'}],
+   ['esperar',{facil:'Espera tu turno.',claro:'Espera tu turno. Mira la pantalla o escucha tu nombre.',detalle:'Espera tu turno. Tu nombre o tu número saldrá en una pantalla, o te llamarán en voz alta.'}],
+   ['consulta',{facil:'Entra y di qué te pasa.',claro:'Entra en la consulta y explica qué te pasa.',detalle:'Entra en la consulta. Explica qué te pasa y desde cuándo. Puedes enseñar una nota escrita.'}],
+   ['casa',{facil:'Vuelve a casa.',claro:'Cuando termines, vuelve a casa.',detalle:'Cuando termines, guarda los papeles que te den y vuelve a casa.'}]],
+  planB:[
+   ['tapones','Hay mucho ruido','Ponte los tapones. Puedes salir fuera un momento.'],
+   ['hablar','No entiendo al médico','Di: «¿Me lo puede repetir más despacio?».'],
+   ['nervioso','Me pongo {nervioso|nerviosa}','Respira despacio. Usa el botón Respirar.','breath'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]},
+ bus:{l:'Ir en autobús',img:'bus',
+  facts:[['Ruido',2,'Medio'],['Gente',2,'Depende de la hora'],['Tiempo','','Mira el horario']],
+  bring:['billete','llaves','telefono','auriculares'],
+  steps:[
+   ['billete',{facil:'Coge el billete.',claro:'Coge el billete o la tarjeta del autobús.',detalle:'Coge el billete o la tarjeta del autobús. Mira qué línea tienes que coger.'}],
+   ['parada',{facil:'Espera en la parada.',claro:'Ve a la parada y espera.',detalle:'Ve a la parada. Mira en la pantalla cuánto falta para tu autobús.'}],
+   ['subir',{facil:'Sube al autobús.',claro:'Cuando llegue tu línea, sube al autobús.',detalle:'Cuando llegue tu línea, sube por la puerta de delante. Pasa el billete o la tarjeta.'}],
+   ['timbre',{facil:'Pulsa el timbre.',claro:'Antes de tu parada, pulsa el timbre.',detalle:'Cuando falte una parada, pulsa el timbre para que el autobús pare.'}],
+   ['bajar',{facil:'Baja del autobús.',claro:'Baja del autobús en tu parada.',detalle:'Baja del autobús en tu parada. Sal con cuidado.'}]],
+  planB:[
+   ['gente','El autobús va lleno','Espera el siguiente autobús.'],
+   ['bajar','Me paso de parada','Baja en la siguiente parada. Pide ayuda para volver.'],
+   ['auriculares','Hay mucho ruido','Ponte los auriculares.'],
+   ['telefono','Me pierdo','Llama a tu persona de confianza.'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]}
+};
+const BRING_L = {tarjeta:'Tarjeta sanitaria',llaves:'Llaves',telefono:'Móvil',agua:'Agua',tapones:'Tapones',billete:'Billete o tarjeta',auriculares:'Auriculares'};
+
+const PLANB_DEFAULT = [
+ ['tapones','Hay mucho ruido','Ponte los tapones o los cascos. Puedes salir fuera un momento.'],
+ ['nervioso','Me pongo {nervioso|nerviosa}','Respira despacio. Usa el botón Respirar.','breath'],
+ ['telefono','Me pierdo','Llama a tu persona de confianza.'],
+ ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']];
+const newPlace = () => ({l:'', img:'casa', custom:true,
+ facts:[['Ruido',1,''],['Gente',1,''],['Tiempo','','']],
+ bring:['llaves','telefono'],
+ steps:[['casa','Sal de casa.'],['casa','Vuelve a casa.']],
+ planB: PLANB_DEFAULT.map(x => x.slice())});
+
+const STARTERS = [['quiero','Quiero'],['necesito','Necesito'],['noquiero','No quiero'],['megusta','Me gusta'],['nomegusta','No me gusta']];
+
+const SECTIONS = [
+ {id:'day', l:'Mi día', sub:'Qué toca ahora y después', ico:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'},
+ {id:'talk', l:'Comunicar', sub:'Haz frases con dibujos', ico:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>'},
+ {id:'body', l:'Cuerpo y energía', sub:'Di qué notas ahora', ico:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>'},
+ {id:'places', l:'Antes de ir', sub:'Prepara una salida', ico:'<path d="M12 21s-6-5.7-6-11a6 6 0 0 1 12 0c0 5.3-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'},
+ {id:'ficha', l:'Mi ficha', sub:'Lo que otros deben saber', ico:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16.5c.8-1.8 2-2.5 3.5-2.5s2.7.7 3.5 2.5M15 10h4M15 13h3"/>'},
+ {id:'calm', l:'Zona calma', sub:'Respirar y sonidos suaves', ico:'<path d="M3 15c3-3 6 3 9 0s6 3 9 0"/><path d="M3 10c3-3 6 3 9 0s6 3 9 0"/>'},
+ {id:'train', l:'Practicar', sub:'Pasos, pagos y entrevistas', ico:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'},
+ {id:'money', l:'Dinero claro', sub:'Controla lo que gastas', ico:'<circle cx="12" cy="12" r="8.5"/><path d="M15 8.5a4 4 0 1 0 0 7M7 11h6M7 13.5h6"/>'}
+];
+
+/* ---------- Utilidades ---------- */
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const img = (k, cls='pic') => `<img class="${cls}" src="${IMG[k]}" alt="">`;
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const ICO = {
+ next:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
+ prev:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>',
+ say:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+ move:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h3l2-5 4 10 2-5h3"/></svg>',
+ check:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+ camera:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ edit:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
+ share:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg>',
+ phone:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+ plus:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>'
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const store = {
+ get(k, d){ try { const v = localStorage.getItem(k); const p = v ? JSON.parse(v) : null; return p ?? d; } catch(e){ return d; } },
+ set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+};
+const settings = Object.assign({voice:true, autoread:false, motion:true, big:false, level:'facil', hidden:[], lock:false, test:false}, store.get('lf3-settings', {}));
+settings.hidden = settings.hidden.filter(x => x !== 'interview');
+/* Género de la ficha: {cansado|cansada} se escribe según la persona, o «cansado o cansada» si no lo ha elegido */
+const gx = t => String(t).replace(/\{([^|}]*)\|([^}]*)\}/g, (_, a, b) => { const g = getFicha().genero; return g === 'h' ? a : g === 'm' ? b : a + ' o ' + b; });
+const tx = o => gx(typeof o === 'string' ? o : (o[settings.level] || o.facil));
+const lead = o => `<p class="lead">${esc(tx(o))}</p>`;
+function applySettings(){
+  document.documentElement.classList.toggle('big', settings.big);
+  document.body.classList.toggle('calm', !settings.motion);
+  store.set('lf3-settings', settings);
+  const ne = document.getElementById('noEnt'); if (ne) ne.hidden = !settings.test;
+}
+
+/* ---------- Voz: solo cuando la persona la pide ---------- */
+let voices = [];
+function loadVoices(){ try { voices = speechSynthesis.getVoices(); } catch(e){} }
+if ('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function say(text){
+  if (!settings.voice || !('speechSynthesis' in window) || !text) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'es-ES'; u.rate = 0.88;
+    const v = voices.find(v => v.lang === 'es-ES') || voices.find(v => v.lang && v.lang.startsWith('es'));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+const quiet = () => { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch(e){} };
+
+/* ---------- Navegación con historial ---------- */
+const screen = el('screen');
+const SCREENS = {};
+let current = null, trail = [], timers = [], leaveHook = null;
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+function render(){
+  clearTimers(); quiet();
+  if (leaveHook){ try { leaveHook(); } catch(e){} leaveHook = null; }
+  current.say = '';
+  SCREENS[current.name](current.arg);
+  screen.querySelectorAll('[data-unlock]').forEach(b => bindHold(b, () => { unlocked = true; render(); }));
+  const isHome = current.name === 'home', bare = current.name === 'intro';
+  el('btnBack').hidden = isHome || bare; el('btnHome').hidden = isHome || bare; el('btnSet').hidden = bare;
+  el('foot').hidden = bare || current.name === 'help';
+  window.scrollTo(0,0);
+  if (settings.autoread) say(current.say);
+}
+function go(name, arg){ if (current) trail.push(current); current = {name, arg}; render(); }
+function back(){ current = trail.pop() || {name:'home'}; render(); }
+function home(){ trail = []; unlocked = false; current = {name:'home'}; render(); }
+/* Mantener pulsado 2,5 s (dedo, ratón o tecla) para abrir algo protegido */
+function bindHold(btn, fn){
+  let ht = null;
+  const start = () => { if (ht) return; btn.classList.add('on'); ht = setTimeout(() => { ht = null; fn(); }, 2500); timers.push(ht); };
+  const stop = () => { if (ht){ clearTimeout(ht); ht = null; } btn.classList.remove('on'); };
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); start(); });
+  ['pointerup','pointerleave','pointercancel'].forEach(t => btn.addEventListener(t, stop));
+  btn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat){ e.preventDefault(); start(); } });
+  btn.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') stop(); });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+/* Modo persona de confianza: los botones de cambiar se esconden; se abren manteniendo pulsado */
+let unlocked = false;
+const canEdit = () => !settings.lock || unlocked;
+const adm = html => canEdit() ? html : `<button class="btn small hold" type="button" data-unlock><span class="hf"></span><span class="ht">Para cambiar: mantén pulsado</span></button>`;
+el('btnBack').addEventListener('click', back);
+el('btnHome').addEventListener('click', home);
+el('btnSay').addEventListener('click', () => say(current.say));
+el('btnSet').addEventListener('click', () => { if (current.name !== 'settings') go('settings'); });
+el('toHelp').addEventListener('click', () => { if (current.name !== 'help') go('help'); });
+el('noEnt').addEventListener('click', () => {
+  const l = store.get('lf7-confuso', []);
+  l.push({fecha: new Date().toLocaleString('es-ES', {dateStyle:'short', timeStyle:'short'}), pantalla: el('title').textContent, nivel: settings.level});
+  store.set('lf7-confuso', l);
+  const b = el('noEnt'); b.textContent = 'Apuntado'; b.disabled = true;
+  setTimeout(() => { b.textContent = 'No lo entiendo'; b.disabled = false; }, 2500);
+});
+const title = t => { el('title').textContent = t; };
+const on = (sel, fn) => screen.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
+
+/* ---------- Aviso de privacidad (solo la primera vez) ---------- */
+SCREENS.intro = () => {
+  title('A mi ritmo');
+  const T = {facil:'Lo que escribes en esta app solo se guarda en esta tablet. No se envía a nadie.',
+    claro:'Lo que escribes en esta app (tu ficha, tu registro, tus gastos y tus fotos) solo se guarda en esta tablet. No se envía a nadie.',
+    detalle:'Lo que escribes en esta app (tu ficha, tu registro, tus gastos y tus fotos) solo se guarda en esta tablet. No se envía a nadie por internet. Si otra persona usa esta tablet, podrá verlo.'};
+  current.say = 'Hola. Te damos la bienvenida a A mi ritmo. ' + tx(T) + ' Puedes borrar tus datos en Ajustes.';
+  screen.innerHTML = `<h2 class="t">Hola.</h2>
+  <p class="lead">Te damos la bienvenida a A mi ritmo.</p>
+  <div class="sugg">${esc(tx(T))}</div>
+  <p class="lead">Puedes borrar tus datos en Ajustes.</p>
+  <div class="row"><button class="btn primary" type="button" id="iOk">${ICO.check}Entendido</button><button class="btn" type="button" id="iSay">${ICO.say}Escuchar</button></div>`;
+  el('iSay').addEventListener('click', () => say(current.say));
+  el('iOk').addEventListener('click', () => { store.set('lf4-ok', true); home(); });
+};
+
+/* ---------- Inicio ---------- */
+SCREENS.home = () => {
+  title('A mi ritmo');
+  const shown = SECTIONS.filter(x => !settings.hidden.includes(x.id));
+  const LEAD = {facil:'¿Qué quieres hacer?', claro:'¿Qué quieres hacer? Toca una opción.', detalle:'¿Qué quieres hacer? Toca una opción. Para volver aquí, pulsa Inicio arriba.'};
+  current.say = 'A mi ritmo. Hola. ' + tx(LEAD) + ' ' + shown.map(x => x.l).join('. ');
+  screen.innerHTML = `
+  <div><h2 class="t">Hola.</h2>${lead(LEAD)}</div>
+  ${settings.hidden.includes('sem') ? '' : `<div><h2 class="h" style="margin:0 0 .5rem">¿Cómo estás ahora?</h2><div class="sem" role="group" aria-label="¿Cómo estás ahora?">
+    <button type="button" data-s="verde">${LAMP.verde}Estoy bien</button><button type="button" data-s="ambar">${LAMP.ambar}Me cuesta</button><button type="button" data-s="rojo">${LAMP.rojo}Necesito ayuda</button></div>
+    <p class="msg" id="semMsg" role="status" style="font-size:1.15rem;margin-top:.4rem"></p></div>`}
+  ${shown.some(x => x.id === 'day') ? homeDayCard() : ''}
+  ${shown.length ? `<div class="menu">${shown.map(x => `<button class="choice" type="button" data-go="${x.id}"><span class="badge b-teal"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ico}</svg></span><span><strong>${x.l}</strong><span class="sub">${x.sub}</span></span></button>`).join('')}</div>`
+   : `<div class="sugg">No hay apartados. Puedes elegirlos en Ajustes.</div>`}
+  <p class="credit">${CREDIT}</p>`;
+  on('[data-go]', b => go(b.dataset.go));
+  on('.sem button', b => { const c = b.dataset.s; semLog(c);
+    if (c === 'verde'){ el('semMsg').textContent = 'Apuntado. Sigue con tu día.'; say('Apuntado. Sigue con tu día.'); }
+    else go(c === 'ambar' ? 'semAmber' : 'semRed'); });
+};
+
+/* ---------- Tarjeta de ayuda ---------- */
+SCREENS.help = () => {
+  const fc = getFicha().contacto;
+  title('Tarjeta de ayuda');
+  current.say = 'Necesito ayuda, por favor. Me cuesta entender. Hábleme despacio y con frases cortas.' + (fc ? ' Puede llamar a: ' + fc : '');
+  screen.innerHTML = `<p class="lead">Enseña esta pantalla a una persona.</p>
+  <div class="helpcard">${img('ayudar','')}<div style="display:flex;flex-direction:column;gap:1rem;min-width:0">
+    <p class="big">Necesito ayuda, por favor.</p>
+    <p>Me cuesta entender. Hábleme despacio y con frases cortas.</p>
+    ${fc ? `<p>Puede llamar a: <b>${esc(fc)}</b></p>${telOf(fc) ? `<a class="btn primary" href="tel:${telOf(fc)}" target="_top" style="align-self:flex-start;text-decoration:none;background:var(--on-help);color:var(--help);border-color:var(--on-help)">${ICO.phone}Llamar</a>` : ''}` : `<p style="font-size:1.1rem;opacity:.85">Escribe tu persona de confianza en Mi ficha y saldrá aquí.</p>`}</div></div>
+  <div class="row"><button class="btn primary" type="button" id="hSay">${ICO.say}Leer en voz alta</button></div>`;
+  el('hSay').addEventListener('click', () => say(current.say));
+};
+
+/* ---------- Animaciones de la acción (SVG + SMIL, solo al pulsar) ---------- */
+const AK='#1d1d1b', SKN='#F6D7BE', HAI='#8A4B22', SHI='#E8663D', PAN='#3E6DB5', WAT='#7FC4EA', WOOD='#B9783F';
+const KT5 = '0;0.3;0.65;0.9;1';
+const an = (attr, vals, dur, kt, rc=3) => `<animate attributeName="${attr}" values="${vals}" dur="${dur}s" begin="indefinite" repeatCount="${rc}"${kt?` keyTimes="${kt}"`:''}/>`;
+const at = (type, vals, dur, kt, rc=3, add='replace') => `<animateTransform attributeName="transform" type="${type}" values="${vals}" dur="${dur}s" begin="indefinite" repeatCount="${rc}" additive="${add}"${kt?` keyTimes="${kt}"`:''}/>`;
+const ln = 'stroke="'+AK+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const first = v => v.split(';')[0];
+/* Brazo con contorno: dos trazos que cambian de forma a la vez */
+const arm = (vals, dur, kt, col=SHI, rc=3) => [AK, col].map((c,i) => `<path d="${first(vals)}" fill="none" stroke="${c}" stroke-width="${i?11:17}" stroke-linecap="round">${an('d', vals, dur, kt, rc)}</path>`).join('');
+const hand = (x, y, r=8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${SKN}" ${ln}/>`;
+/* Cabeza de perfil mirando a la derecha */
+const headR = (cx, cy, closed) => `<circle cx="${cx}" cy="${cy}" r="28" fill="${SKN}" ${ln}/>
+  <path d="M${cx+27} ${cy-4} q7 6 0 11" fill="${SKN}" ${ln}/>
+  <path d="M${cx-28} ${cy+6} A28 28 0 0 1 ${cx+22} ${cy-17} Q${cx+2} ${cy-13} ${cx-10} ${cy+10} Z" fill="${HAI}" ${ln}/>
+  <ellipse cx="${cx-2}" cy="${cy+4}" rx="5" ry="7" fill="${SKN}" ${ln}/>
+  ${closed ? `<path d="M${cx+10} ${cy-3} q4 4 9 0" fill="none" ${ln}/>` : `<circle cx="${cx+14}" cy="${cy-3}" r="3.2" fill="${AK}"/>`}
+  <path d="M${cx+14} ${cy+15} q5 2 9 -1" fill="none" ${ln}/>`;
+/* Cabeza de frente */
+const headF = (cx, cy, closed, r=26) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${SKN}" ${ln}/>
+  <path d="M${cx-r} ${cy-2} A${r} ${r} 0 0 1 ${cx+r} ${cy-2} Q${cx+6} ${cy-16} ${cx-r} ${cy-2} Z" fill="${HAI}" ${ln}/>
+  ${closed ? `<path d="M${cx-13} ${cy+2} q4 4 8 0 M${cx+5} ${cy+2} q4 4 8 0" fill="none" ${ln}/>` : `<circle cx="${cx-9}" cy="${cy+2}" r="3.2" fill="${AK}"/><circle cx="${cx+9}" cy="${cy+2}" r="3.2" fill="${AK}"/>`}
+  <path d="M${cx-7} ${cy+13} q7 5 14 0" fill="none" ${ln}/>`;
+const torsoR = (cx, cy, col=SHI, bottom=200) => `<path d="M${cx-30} ${bottom} V${cy+48} Q${cx-30} ${cy+30} ${cx-12} ${cy+30} H${cx+6} Q${cx+24} ${cy+30} ${cx+24} ${cy+48} V${bottom} Z" fill="${col}" ${ln}/>`;
+const torsoF = (cx, top, col=SHI) => `<path d="M${cx-40} 200 V${top+20} Q${cx-40} ${top} ${cx-20} ${top} H${cx+20} Q${cx+40} ${top} ${cx+40} ${top+20} V200 Z" fill="${col}" ${ln}/>`;
+const scene = (secs, body) => `<svg class="pic" viewBox="0 0 200 200" data-t="${secs}" role="img" aria-label="Animación"><rect width="200" height="200" fill="#fff"/>${body}</svg>`;
+
+const ANIM = {
+beber: () => {
+  const A = 'M92 108 Q110 150 134 162;M92 108 Q142 132 124 104;M92 108 Q142 132 124 104;M92 108 Q110 150 134 162;M92 108 Q110 150 134 162';
+  return scene(9, `<rect x="104" y="166" width="96" height="10" fill="${WOOD}" ${ln}/>
+  ${torsoR(88,64)}${headR(88,64)}${arm(A,3,KT5)}
+  <g transform="translate(134 162)">${at('translate','134 162;124 104;124 104;134 162;134 162',3,KT5)}
+    <g>${at('rotate','0;-40;-40;0;0',3,KT5)}
+      <rect x="-3" y="-22" width="15" height="22" fill="${WAT}">${an('y','-22;-22;-11;-11;-22',3,KT5)}${an('height','22;22;11;11;22',3,KT5)}</rect>
+      <path d="M-6 -34 L16 -34 L13 2 L-3 2 Z" fill="none" ${ln}/>
+      ${hand(-3,-8)}</g></g>`);
+},
+comer: () => {
+  const A = 'M92 108 Q112 140 140 138;M92 108 Q142 132 124 104;M92 108 Q142 132 124 104;M92 108 Q112 140 140 138;M92 108 Q112 140 140 138';
+  return scene(9, `<rect x="104" y="174" width="96" height="10" fill="${WOOD}" ${ln}/>
+  <path d="M128 160 h50 q-4 14 -25 14 q-21 0 -25 -14z" fill="#F3C969" ${ln}/>
+  ${torsoR(88,64)}${headR(88,64)}${arm(A,3,KT5)}
+  <g transform="translate(140 138)">${at('translate','140 138;124 104;124 104;140 138;140 138',3,KT5)}
+    <g transform="rotate(150)">${at('rotate','150;-30;-30;150;150',3,KT5)}
+      <path d="M0 0 V-21" fill="none" stroke="#8A949C" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="0" cy="-28" rx="6" ry="8" fill="#C9D1D8" ${ln}/>
+      <circle cx="0" cy="-29" r="4" fill="#E07A2E">${an('opacity','1;1;0;0;1',3,KT5)}</circle></g>
+    ${hand(0,0)}</g>`);
+},
+ducha: () => {
+  const L = 'M64 150 Q38 116 72 84;M64 150 Q40 122 74 96;M64 150 Q38 116 72 84';
+  const R = 'M126 150 Q152 116 118 84;M126 150 Q150 122 116 96;M126 150 Q152 116 118 84';
+  const drops = [[132,44],[140,46],[148,44],[136,58],[144,60],[152,56]].map(([x,y],i) => `<g>${at('translate', i%2 ? '0 -6;-14 60' : '0 0;-14 66', 0.9+(i%3)*0.15, '', 10)}<path d="M${x} ${y} l-2 8" fill="none" stroke="#4FA3D9" stroke-width="3" stroke-linecap="round"/></g>`).join('');
+  return scene(9, `<path d="M184 200 V24 Q184 12 172 12 H150" fill="none" stroke="#8A949C" stroke-width="6" stroke-linecap="round"/>
+  <path d="M128 18 h30 l-5 12 h-20z" fill="#C9D1D8" ${ln}/>${drops}
+  <path d="M50 200 V170 Q50 146 74 146 H116 Q140 146 140 170 V200 Z" fill="${SKN}" ${ln}/>
+  ${headF(95,100,true)}
+  <g fill="#fff" ${ln}><circle cx="82" cy="78" r="6"/><circle cx="96" cy="72" r="7"/><circle cx="110" cy="78" r="5"/></g>
+  ${arm(L,0.9,'',SKN,10)}${arm(R,0.9,'',SKN,10)}
+  <g transform="translate(72 84)">${at('translate','72 84;74 96;72 84',0.9,'',10)}${hand(0,0,9)}</g>
+  <g transform="translate(118 84)">${at('translate','118 84;116 96;118 84',0.9,'',10)}${hand(0,0,9)}</g>`);
+},
+manos: () => {
+  const bub = [[78,118],[122,112],[100,150],[136,140]].map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="${5+i%2*2}" fill="#fff" ${ln}>${an('opacity', i%2 ? '0;1;0' : '1;0;1', 1.2, '', 7)}</circle>`).join('');
+  return scene(8.4, `<path d="M26 28 h66 q22 0 22 22 v12 h-20 v-8 q0-6 -6-6 h-62z" fill="#B8C2CC" ${ln}/>
+  <path d="M46 28 V16 M34 16 h24" fill="none" ${ln}/>
+  <g>${at('translate','0 0;0 14',0.5,'',17)}<path d="M104 66 v10 M104 86 v10 M104 106 v8" stroke="#4FA3D9" stroke-width="4" stroke-linecap="round"/></g>
+  <path d="M24 168 h152 q-6 28 -76 28 q-70 0 -76 -28z" fill="#E9EEF2" ${ln}/>
+  <g>${at('translate','0 0;14 -4;0 0;14 4;0 0',1.2,'',7)}
+    <path d="M10 200 L70 136" stroke="${AK}" stroke-width="26" stroke-linecap="round"/><path d="M10 200 L70 136" stroke="${SHI}" stroke-width="20" stroke-linecap="round"/>
+    <ellipse cx="86" cy="128" rx="24" ry="15" transform="rotate(-25 86 128)" fill="${SKN}" ${ln}/></g>
+  <g>${at('translate','0 0;-14 4;0 0;-14 -4;0 0',1.2,'',7)}
+    <path d="M190 200 L130 136" stroke="${AK}" stroke-width="26" stroke-linecap="round"/><path d="M190 200 L130 136" stroke="${SHI}" stroke-width="20" stroke-linecap="round"/>
+    <ellipse cx="114" cy="128" rx="24" ry="15" transform="rotate(25 114 128)" fill="${SKN}" ${ln}/></g>${bub}`);
+},
+dormir: () => {
+  const B = 'M80 146 Q92 116 130 118 Q170 120 188 146 V156 H80Z;M80 146 Q92 106 130 108 Q170 112 188 146 V156 H80Z;M80 146 Q92 116 130 118 Q170 120 188 146 V156 H80Z';
+  const z = (x, y, s, kt) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="700" font-family="Verdana, sans-serif" fill="#E7A33E" opacity="0">${an('opacity','0;0;1;0',2.6,kt)}${at('translate','0 0;0 0;8 -18;14 -30',2.6,kt)}Z</text>`;
+  return scene(7.8, `<rect x="14" y="70" width="12" height="120" rx="4" fill="${WOOD}" ${ln}/>
+  <rect x="14" y="146" width="178" height="22" rx="6" fill="#D8C3A5" ${ln}/><path d="M188 168 v20" ${ln}/>
+  <ellipse cx="58" cy="132" rx="30" ry="13" fill="#fff" ${ln}/>
+  <circle cx="64" cy="112" r="22" fill="${SKN}" ${ln}/>
+  <path d="M42 114 A22 22 0 0 1 72 92 Q60 102 52 120 Z" fill="${HAI}" ${ln}/>
+  <path d="M70 108 q4 4 9 0" fill="none" ${ln}/>
+  <path d="${first(B)}" fill="#7BA7D9" ${ln}>${an('d',B,2.6,'')}</path>
+  ${z(94,70,20,'0;0.2;0.5;1')}${z(112,52,26,'0;0.45;0.75;1')}`);
+},
+bus: () => {
+  const wheel = cx => `<g><circle cx="${cx}" cy="64" r="11" fill="#555" ${ln}/><circle cx="${cx}" cy="64" r="4" fill="#ddd"/><path d="M${cx} 55 V73 M${cx-9} 64 H${cx+9}" stroke="#ddd" stroke-width="2"/>${at('rotate',`0 ${cx} 64;720 ${cx} 64`,3.2,'',2)}</g>`;
+  return scene(6.4, `<path d="M10 40 h40 v-20 h30 v20 M120 40 v-26 h40 v26 h30" fill="none" stroke="#C9D1D8" stroke-width="3"/>
+  <rect x="0" y="168" width="200" height="32" fill="#9AA3AB"/>
+  <g>${at('translate','0 0;-40 0',0.6,'',11)}<path d="M0 184 h20 M40 184 h20 M80 184 h20 M120 184 h20 M160 184 h20 M200 184 h20 M240 184 h20" stroke="#fff" stroke-width="4"/></g>
+  <g transform="translate(40 96)">${at('translate','-150 96;210 96',3.2,'',2)}
+    <rect x="0" y="0" width="124" height="62" rx="10" fill="#F4C430" ${ln}/>
+    <rect x="10" y="10" width="24" height="20" rx="3" fill="#CFE8F5" ${ln}/><rect x="40" y="10" width="24" height="20" rx="3" fill="#CFE8F5" ${ln}/><rect x="70" y="10" width="24" height="20" rx="3" fill="#CFE8F5" ${ln}/>
+    <rect x="100" y="10" width="18" height="40" rx="3" fill="#CFE8F5" ${ln}/>
+    <rect x="118" y="38" width="8" height="8" fill="#fff" ${ln}/>
+    ${wheel(28)}${wheel(98)}</g>`);
+},
+trabajo: () => {
+  const H = '132 134;164 136;134 142;166 144;132 134';
+  const A = 'M92 108 Q104 150 132 134;M92 108 Q118 156 164 136;M92 108 Q106 156 134 142;M92 108 Q118 160 166 144;M92 108 Q104 150 132 134';
+  const line = (y, kt) => `<rect x="134" y="${y}" width="0" height="3" fill="#4A5560">${an('width','0;0;34;34',2,kt)}</rect>`;
+  return scene(6, `<rect x="96" y="150" width="104" height="10" fill="${WOOD}" ${ln}/><path d="M110 160 V200 M188 160 V200" ${ln}/>
+  <rect x="128" y="126" width="52" height="24" fill="#fff" ${ln}/>
+  ${torsoR(88,64)}${headR(88,66)}
+  ${line(132,'0;0;0.3;1')}${line(138,'0;0.3;0.6;1')}${line(144,'0;0.6;0.9;1')}
+  ${arm(A,2,'0;0.25;0.5;0.75;1')}
+  <g transform="translate(132 134)">${at('translate',H,2,'0;0.25;0.5;0.75;1')}<path d="M0 0 l10 -18" stroke="#2E5AA8" stroke-width="5" stroke-linecap="round"/>${hand(0,0)}</g>`);
+},
+medico: () => {
+  const A = 'M64 106 Q70 150 82 164;M64 106 Q100 118 128 136;M64 106 Q100 118 128 136;M64 106 Q70 150 82 164;M64 106 Q70 150 82 164';
+  return scene(9, `<path d="M14 30 h40 l8 -14 l10 28 l8 -14 h40" fill="none" stroke="#D64545" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="140" stroke-dashoffset="140">${an('stroke-dashoffset','140;140;0;0;140',3,KT5)}</path>
+  ${torsoF(62,118,PAN)}${headF(62,88,false,24)}
+  <path d="M62 150 l-8 -8 a5 5 0 0 1 8 -6 a5 5 0 0 1 8 6 z" fill="#D64545" opacity="0">${an('opacity','0;0;1;1;0',3,KT5)}</path>
+  <g transform="translate(200 0) scale(-1 1)">
+    ${torsoR(60,62,'#fff')}${headR(60,62)}
+    <path d="M44 94 q16 30 30 0" fill="none" stroke="#555" stroke-width="3"/>
+    ${arm(A,3,KT5,'#fff')}
+    <g transform="translate(82 164)">${at('translate','82 164;128 136;128 136;82 164;82 164',3,KT5)}<circle cx="6" cy="-2" r="8" fill="#C9D1D8" ${ln}/>${hand(0,0)}</g></g>`);
+},
+comprar: () => {
+  const item = (svg, x, y, kt) => `<g transform="translate(${x} ${y})">${at('translate',`${x} -40;${x} -40;${x} ${y};${x} ${y}`,3,kt,2)}${svg}</g>`;
+  return scene(6, `<path d="M12 64 H36 L42 84" fill="none" stroke="${AK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 84 H176 L160 146 H54 Z" fill="#E9EEF2" ${ln}/>
+  ${item(`<circle r="13" fill="#D64545" ${ln}/><path d="M0 -13 q2 -8 7 -10" fill="none" ${ln}/>`,78,96,'0;0.05;0.25;1')}
+  ${item(`<rect x="-9" y="-28" width="18" height="40" rx="5" fill="#5FA05A" ${ln}/><rect x="-5" y="-36" width="10" height="9" fill="#5FA05A" ${ln}/>`,112,94,'0;0.3;0.5;1')}
+  ${item(`<ellipse rx="22" ry="11" fill="#E0B36A" ${ln}/><path d="M-10 -4 l4 8 M0 -6 l4 8 M10 -4 l4 8" fill="none" ${ln}/>`,146,98,'0;0.55;0.75;1')}
+  <path d="M50 108 H170 L160 146 H58 Z" fill="#C9D1D8" ${ln}/>
+  <path d="M74 108 L76 146 M100 108 V146 M126 108 V146 M150 108 L146 146" ${ln}/>
+  <path d="M60 146 L54 162 H162" fill="none" stroke="${AK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="72" cy="176" r="10" fill="#555" ${ln}/><circle cx="148" cy="176" r="10" fill="#555" ${ln}/>`);
+},
+telefono: () => {
+  const kt = '0;0.2;0.4;0.85;1';
+  const A = 'M126 122 Q150 146 150 160;M126 122 Q150 146 150 160;M126 122 Q152 104 128 76;M126 122 Q152 104 128 76;M126 122 Q150 146 150 160';
+  return scene(9, `<rect x="104" y="168" width="96" height="10" fill="${WOOD}" ${ln}/>
+  ${torsoF(100,100)}${headF(100,70,false)}
+  <path d="M93 85 q7 3 14 0" fill="none" ${ln}><animate attributeName="d" values="M93 85 q7 3 14 0;M93 84 q7 8 14 0;M93 85 q7 3 14 0" dur="0.5s" begin="indefinite" repeatCount="18"/></path>
+  <g fill="none" stroke="#E7A33E" stroke-width="4" stroke-linecap="round" opacity="0">${an('opacity','0;0;0;1;0',3,kt)}<path d="M150 56 a14 14 0 0 1 0 22"/><path d="M160 48 a26 26 0 0 1 0 38"/></g>
+  ${arm(A,3,kt)}
+  <g transform="translate(150 160)">${at('translate','150 160;150 160;128 76;128 76;150 160',3,kt)}
+    <g>${at('rotate','0;-8;0;0;0',3,'0;0.1;0.2;0.85;1')}<rect x="-6" y="-26" width="16" height="30" rx="3" fill="#2E3A44" ${ln}/><rect x="-3" y="-22" width="10" height="18" fill="#9FD3F0"/></g>${hand(0,0)}</g>`);
+},
+ayudar: () => {
+  const kt = '0;0.35;0.7;0.9;1';
+  const handShape = `<rect x="-14" y="-12" width="30" height="24" rx="11" fill="${SKN}" ${ln}/><rect x="-6" y="-22" width="10" height="14" rx="5" fill="${SKN}" ${ln}/>`;
+  return scene(9, `<g transform="translate(-30 30)">${at('translate','-30 30;0 0;0 0;-30 30;-30 30',3,kt)}
+    <path d="M0 200 L82 118" stroke="${AK}" stroke-width="28" stroke-linecap="round"/><path d="M0 200 L82 118" stroke="${SHI}" stroke-width="22" stroke-linecap="round"/>
+    <g transform="translate(88 112) rotate(45)">${handShape}</g></g>
+  <g transform="translate(30 -30)">${at('translate','30 -30;0 0;0 0;30 -30;30 -30',3,kt)}
+    <path d="M200 0 L118 82" stroke="${AK}" stroke-width="28" stroke-linecap="round"/><path d="M200 0 L118 82" stroke="${PAN}" stroke-width="22" stroke-linecap="round"/>
+    <g transform="translate(112 88) rotate(225)">${handShape}</g></g>
+  <path d="M100 40 l-9 -9 a6 6 0 0 1 9 -7 a6 6 0 0 1 9 7 z" fill="#E7A33E" opacity="0">${an('opacity','0;0;1;0;0',3,kt)}</path>`);
+},
+pasear: () => {
+  const tree = x => `<path d="M${x} 168 V130" stroke="${WOOD}" stroke-width="6"/><circle cx="${x}" cy="116" r="20" fill="#7DBB6E" ${ln}/>`;
+  const limb = (x1, y1, x2, y2, col, w, vals) => `<g>${at('rotate',vals,1,'',8)}<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${AK}" stroke-width="${w+6}" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/></g>`;
+  return scene(8, `<g>${at('translate','0 0;-200 0',4,'',2)}${tree(40)}${tree(150)}${tree(240)}${tree(350)}</g>
+  <rect x="0" y="168" width="200" height="32" fill="#D8D2C4"/>
+  ${limb(92,140,92,184,PAN,14,'25 92 140;-25 92 140;25 92 140')}
+  ${limb(92,104,92,140,SHI,11,'-25 92 104;25 92 104;-25 92 104')}
+  <g>${at('translate','0 0;0 -3;0 0',0.5,'',16)}<path d="M66 146 V112 Q66 94 84 94 H100 Q118 94 118 112 V146 Z" fill="${SHI}" ${ln}/>${headR(92,66)}</g>
+  ${limb(92,140,92,184,PAN,14,'-25 92 140;25 92 140;-25 92 140')}
+  ${limb(92,104,92,140,SHI,11,'25 92 104;-25 92 104;25 92 104')}`);
+}
+};
+function playAction(stage, k, done){
+  if (!ANIM[k]) return;
+  stage.innerHTML = ANIM[k]();
+  const svgEl = stage.querySelector('svg');
+  svgEl.querySelectorAll('animate,animateTransform').forEach(a => { try { a.beginElement(); } catch(e){} });
+  timers.push(setTimeout(done, (+svgEl.dataset.t) * 1000 + 300));
+}
+
+/* ---------- Comunicar: frases con pictogramas ---------- */
+let phrase = [];
+const phraseText = () => { const t = phrase.map(x => x.w).join(' '); return t ? t[0].toUpperCase() + t.slice(1) + '.' : ''; };
+SCREENS.talk = () => {
+  title('Comunicar');
+  const LEAD = {facil:'Toca los dibujos para hacer una frase.',
+    claro:'Toca cómo empieza la frase y después qué quieres. Pulsa Decir para escucharla.',
+    detalle:'Haz una frase: toca cómo empieza (por ejemplo, Quiero) y después qué (por ejemplo, beber agua). Pulsa Decir para que la tablet la lea. Toca un dibujo de la frase para verlo grande.'};
+  current.say = tx(LEAD);
+  screen.innerHTML = `${lead(LEAD)}
+  <div class="phrasebar">
+    <div class="tray chips" id="chips" aria-live="polite"></div>
+    <div class="row">
+      <button class="btn primary" type="button" id="pSay">${ICO.say}Decir</button>
+      <button class="btn" type="button" id="pDel">Borrar último</button>
+      <button class="btn" type="button" id="pClr">Borrar todo</button>
+    </div>
+  </div>
+  <h2 class="h">Cómo empieza</h2>
+  <div class="grid">${STARTERS.map(([k, w]) => `<button class="tile" type="button" data-s="${k}">${img(k)}<b>${w}</b></button>`).join('')}</div>
+  <h2 class="h">Qué</h2>
+  <div class="grid">${ORDER.map(k => `<button class="tile" type="button" data-k="${k}">${img(k)}<b>${P[k].l}</b></button>`).join('')}</div>`;
+  const paint = () => {
+    el('chips').innerHTML = phrase.length
+      ? phrase.map(x => x.p ? `<button class="chip" type="button" data-v="${x.k}" aria-label="Ver ${esc(x.w)} en grande">${img(x.k,'')}${esc(x.w)}</button>` : `<span class="chip">${img(x.k,'')}${esc(x.w)}</span>`).join('')
+      : '<span class="note">Tu frase saldrá aquí.</span>';
+    el('chips').querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => go('detail', b.dataset.v)));
+    ['pSay','pDel','pClr'].forEach(id => { el(id).disabled = !phrase.length; el(id).style.opacity = phrase.length ? '' : '.5'; });
+    current.say = phrase.length ? phraseText() : tx(LEAD);
+  };
+  const add = x => { if (phrase.length >= 6) return; phrase.push(x); paint(); };
+  on('[data-s]', b => add({k:b.dataset.s, w:STARTERS.find(x => x[0] === b.dataset.s)[1].toLowerCase()}));
+  on('[data-k]', b => add({k:b.dataset.k, w:P[b.dataset.k].w, p:true}));
+  el('pSay').addEventListener('click', () => say(phraseText()));
+  el('pDel').addEventListener('click', () => { phrase.pop(); paint(); });
+  el('pClr').addEventListener('click', () => { phrase = []; paint(); });
+  paint();
+};
+SCREENS.detail = k => {
+  const i = ORDER.indexOf(k), p = P[k];
+  title('Comunicar');
+  current.say = p.l + '. ' + tx(p.f);
+  screen.innerHTML = `<div class="detail">
+    <div class="stage" id="stage"><img class="pic" src="${IMG[k]}" alt=""></div>
+    <div class="dtext">
+      <h2>${p.l}</h2>
+      <p class="phrase">${esc(tx(p.f))}</p>
+      <div class="row">
+        <button class="btn primary" type="button" id="dSay">${ICO.say}Escuchar</button>
+        ${settings.motion ? `<button class="btn" type="button" id="dMove">${ICO.move}Ver la acción</button>` : ''}
+      </div>
+      <div class="row">
+        <button class="btn" type="button" id="dPrev">${ICO.prev}Anterior</button>
+        <button class="btn" type="button" id="dNext">Siguiente${ICO.next}</button>
+      </div>
+    </div></div>`;
+  el('dSay').addEventListener('click', () => say(current.say));
+  if (el('dMove')) el('dMove').addEventListener('click', () => {
+    const b = el('dMove'); b.disabled = true; b.style.opacity = '.5';
+    playAction(el('stage'), k, () => { el('stage').innerHTML = `<img class="pic" src="${IMG[k]}" alt="">`; b.disabled = false; b.style.opacity = ''; });
+  });
+  const swap = j => { current.arg = ORDER[(j + ORDER.length) % ORDER.length]; render(); };
+  el('dPrev').addEventListener('click', () => swap(i - 1));
+  el('dNext').addEventListener('click', () => swap(i + 1));
+};
+
+/* ---------- Cuerpo y energía ---------- */
+SCREENS.body = () => {
+  title('Cuerpo y energía');
+  const LEAD = {facil:'¿Qué notas ahora? Toca uno.', claro:'¿Qué notas ahora en tu cuerpo? Toca uno.', detalle:'¿Qué notas ahora en tu cuerpo? Toca uno para ver qué puedes hacer y apuntarlo en tu registro.'};
+  current.say = tx(LEAD) + ' ' + BODY_ORDER.map(k => BODY[k].l).join('. ');
+  screen.innerHTML = `<div class="headrow">${lead(LEAD)}
+    <button class="btn small" type="button" id="toLog">Mi registro</button></div>
+  <div class="grid">${BODY_ORDER.map(k => `<button class="tile" type="button" data-k="${k}">${img(k)}<b>${BODY[k].l}</b></button>`).join('')}</div>`;
+  on('.tile', b => go('bodyItem', b.dataset.k));
+  el('toLog').addEventListener('click', () => go('log'));
+};
+SCREENS.bodyItem = k => {
+  const b = BODY[k];
+  title('Cuerpo y energía');
+  current.say = tx(b.t) + ' ' + tx(b.s);
+  screen.innerHTML = `<div class="detail">
+    <div class="stage">${img(k)}</div>
+    <div class="dtext">
+      <h2>${esc(tx(b.t))}</h2>
+      <div class="sugg">${esc(tx(b.s))}</div>
+      <div class="row">
+        <button class="btn primary" type="button" id="bSave">${ICO.check}Apuntar en mi registro</button>
+        <button class="btn" type="button" id="bSay">${ICO.say}Escuchar</button>
+      </div>
+      ${b.breath ? `<div class="row"><button class="btn" type="button" id="bBreath">Respirar</button></div>` : ''}
+      <p class="msg" id="msg" role="status"></p>
+    </div></div>`;
+  el('bSay').addEventListener('click', () => say(current.say));
+  if (el('bBreath')) el('bBreath').addEventListener('click', () => go('breath'));
+  el('bSave').addEventListener('click', () => {
+    const log = store.get('lf2-body', []); log.push({k, at: Date.now()}); store.set('lf2-body', log);
+    el('bSave').disabled = true; el('msg').textContent = 'Apuntado.'; say('Apuntado.');
+  });
+};
+SCREENS.log = () => {
+  title('Mi registro');
+  current.say = 'Mi registro. Lo que has apuntado en los últimos 7 días.';
+  const log = store.get('lf2-body', []);
+  const week = log.filter(e => Date.now() - e.at < 7*864e5);
+  const counts = BODY_ORDER.map(k => [k, week.filter(e => e.k === k).length]).filter(c => c[1] > 0);
+  const max = Math.max(1, ...counts.map(c => c[1]));
+  const fmt = t => new Date(t).toLocaleString('es-ES', {weekday:'long', hour:'2-digit', minute:'2-digit'});
+  screen.innerHTML = `${lead({facil:'Lo que has apuntado esta semana.', claro:'Lo que has apuntado en los últimos 7 días. Solo se guarda en esta tablet.', detalle:'Lo que has apuntado en los últimos 7 días. Te puede ayudar a ver si algo se repite. Solo se guarda en esta tablet.'})}
+  ${counts.length ? `<div class="bars">${counts.map(([k,n]) => `<div class="barrow">${img(k,'')}<span>${BODY[k].l}</span><div class="track"><div class="fill" style="width:${Math.round(n/max*100)}%"></div></div><span class="n">${n}</span></div>`).join('')}</div>
+  <h2 style="margin:.5rem 0 0;font-size:1.4rem">Últimas veces</h2>
+  <ul class="entries">${week.slice(-8).reverse().map(e => `<li>${img(e.k,'')}<time>${fmt(e.at)}</time><span>${BODY[e.k].l}</span></li>`).join('')}</ul>`
+  : `<div class="sugg">Todavía no has apuntado nada. Cuando notes algo, entra en Cuerpo y energía y pulsa «Apuntar en mi registro».</div>`}
+  ${(() => { const sw = store.get('lf7-sem', []).filter(e => Date.now() - e.at < 7*864e5); return sw.length ? `<h2 style="margin:.5rem 0 0;font-size:1.4rem">Semáforo esta semana</h2>
+    <div class="plan">${['verde','ambar','rojo'].map(c => `<div class="planitem nopic" style="display:flex;align-items:center;gap:.8rem">${LAMP[c]}<b>${SEM_L[c]}: ${sw.filter(e => e.c === c).length} ${sw.filter(e => e.c === c).length === 1 ? 'vez' : 'veces'}</b></div>`).join('')}</div>` : ''; })()}`;
+};
+SCREENS.breath = () => {
+  title('Respirar');
+  const LEAD = {facil:'Respira despacio 5 veces.', claro:'Respira despacio 5 veces. Sigue el círculo y las palabras.', detalle:'Respira despacio 5 veces. Cuando el círculo crece, coge aire. Cuando se hace pequeño, suelta el aire.'};
+  current.say = tx(LEAD) + ' Pulsa Empezar.';
+  screen.innerHTML = `<div class="breath">
+    ${lead(LEAD)}
+    <div class="circle-wrap"><div class="circle" id="circle"></div></div>
+    <p class="msg" id="bMsg" style="font-size:2rem">Pulsa Empezar.</p>
+    <p class="note" id="bCount"></p>
+    <div class="row"><button class="btn primary" type="button" id="bGo">Empezar</button></div></div>`;
+  el('bGo').addEventListener('click', () => {
+    clearTimers(); el('bGo').textContent = 'Empezar otra vez';
+    let n = 0;
+    const step = () => {
+      if (n >= 5){ el('bMsg').textContent = 'Has terminado.'; el('circle').classList.remove('in'); el('bCount').textContent = ''; say('Has terminado.'); return; }
+      el('bCount').textContent = (n+1) + ' de 5';
+      el('bMsg').textContent = 'Coge aire.'; el('circle').classList.add('in'); say('Coge aire.');
+      timers.push(setTimeout(() => { el('bMsg').textContent = 'Suelta el aire.'; el('circle').classList.remove('in'); say('Suelta el aire.'); }, 4000));
+      timers.push(setTimeout(() => { n++; step(); }, 8000));
+    };
+    step();
+  });
+};
+
+/* ---------- Antes de ir (se puede cambiar y añadir sitios) ---------- */
+const getPlaces = () => store.get('lf4-places', null) || clone(PLACES);
+const stepPic = (p, i, cls='pic') => p.steps[i][2] ? `<img class="${cls} photo" src="${p.steps[i][2]}" alt="Foto del paso ${i+1}">` : img(p.steps[i][0], cls);
+const practiceRounds = n => { if (n < 2) return []; if (n <= 3) return [[...Array(n).keys()]]; const r = []; for (let a = 0; a + 3 <= n; a += 3) r.push([a, a+1, a+2]); if (n % 3) r.push([n-3, n-2, n-1]); return r; };
+SCREENS.places = () => {
+  const ps = getPlaces();
+  title('Antes de ir');
+  const LEAD = {facil:'¿Adónde vas?', claro:'¿Adónde vas? Prepara la salida antes de ir.', detalle:'¿Adónde vas? Elige el sitio para ver cómo es, qué llevar y los pasos. Puedes añadir tus propios sitios.'};
+  current.say = tx(LEAD) + ' ' + Object.values(ps).map(p => p.l).join('. ');
+  screen.innerHTML = `${lead(LEAD)}
+  <div class="grid">${Object.keys(ps).map(k => `<button class="tile" type="button" data-k="${k}">${ps[k].steps.find(x => x[2]) ? `<img class="pic photo" src="${ps[k].steps.find(x => x[2])[2]}" alt="">` : img(ps[k].img)}<b>${esc(ps[k].l)}</b></button>`).join('')}
+    ${canEdit() ? `<button class="tile add" type="button" id="addPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><b>Añadir un sitio</b></button>` : ''}</div>
+  ${canEdit() ? '' : `<div class="row">${adm('')}</div>`}`;
+  on('[data-k]', b => go('place', b.dataset.k));
+  if (el('addPlace')) el('addPlace').addEventListener('click', () => go('placeEdit', 'u' + Date.now()));
+};
+SCREENS.place = k => {
+  const p = getPlaces()[k];
+  title(p.l);
+  const can = practiceRounds(p.steps.length).length > 0;
+  current.say = p.l + '. Elige: Cómo es. Qué llevar. Los pasos. Si algo sale mal.' + (can ? ' Practicar los pasos.' : '');
+  screen.innerHTML = `<div class="menu">
+    <button class="choice" type="button" data-s="about"><span class="badge b-teal">${img(p.img,'pic')}</span><span><strong>Cómo es</strong><span class="sub">Ruido, gente y tiempo</span></span></button>
+    <button class="choice" type="button" data-s="bring"><span class="badge b-teal">${img(p.bring[0] || 'llaves','pic')}</span><span><strong>Qué llevar</strong><span class="sub">Lista para marcar</span></span></button>
+    <button class="choice" type="button" data-s="steps"><span class="badge b-teal">${stepPic(p, Math.min(2, p.steps.length-1))}</span><span><strong>Los pasos</strong><span class="sub">${p.steps.length} pasos, uno cada vez</span></span></button>
+    <button class="choice" type="button" data-s="planB"><span class="badge b-amber">${img('ayudar','pic')}</span><span><strong>Si algo sale mal</strong><span class="sub">Qué puedo hacer</span></span></button>
+    ${can ? `<button class="choice" type="button" data-s="practice"><span class="badge b-amber" style="font-size:1.8rem;font-weight:700">1 2 3</span><span><strong>Practicar</strong><span class="sub">Pon los pasos en orden</span></span></button>` : ''}
+  </div>
+  <div class="row">${adm(`<button class="btn" type="button" id="pEdit">${ICO.edit}Cambiar este sitio</button>`)}</div>`;
+  on('[data-s]', b => b.dataset.s === 'practice' ? go('practice', {k, round:0, fails:0, start:Date.now()}) : go('place_' + b.dataset.s, k));
+  if (el('pEdit')) el('pEdit').addEventListener('click', () => go('placeEdit', k));
+};
+SCREENS.place_about = k => {
+  const p = getPlaces()[k];
+  title('Cómo es');
+  current.say = p.l + '. ' + p.facts.filter(f => f[2]).map(f => f[0] + ': ' + f[2]).join('. ');
+  screen.innerHTML = `<h2 class="t" style="font-size:1.8rem">${esc(p.l)}</h2>
+  <div class="facts">${p.facts.map(([n,lv,t]) => `<div class="fact"><b>${n}</b>${lv ? `<div class="level" aria-hidden="true">${[1,2,3].map(x => `<i class="${x<=lv?'on':''}"></i>`).join('')}</div>` : ''}<span>${esc(t || ['','Poco','Medio','Mucho'][lv] || 'Sin escribir')}</span></div>`).join('')}</div>
+  <div class="row"><button class="btn primary" type="button" id="nx">Qué llevar${ICO.next}</button></div>`;
+  el('nx').addEventListener('click', () => go('place_bring', k));
+};
+SCREENS.place_bring = k => {
+  const p = getPlaces()[k];
+  title('Qué llevar');
+  const LEAD = {facil:'Toca cada cosa cuando la tengas.', claro:'Antes de salir, toca cada cosa cuando la tengas.', detalle:'Antes de salir, busca cada cosa y tócala cuando la tengas. Así sabes que no te olvidas nada.'};
+  current.say = tx(LEAD) + ' ' + p.bring.map(b => BRING_L[b]).join('. ');
+  const got = new Set();
+  screen.innerHTML = `${lead(LEAD)}
+  <div class="check">${p.bring.map(b => `<button class="tile" type="button" data-b="${b}" aria-pressed="false">${img(b)}<b>${BRING_L[b]}</b></button>`).join('')}</div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="row"><button class="btn primary" type="button" id="nx">Los pasos${ICO.next}</button></div>`;
+  on('[data-b]', b => {
+    const on_ = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on_ ? 'true' : 'false');
+    on_ ? got.add(b.dataset.b) : got.delete(b.dataset.b);
+    el('msg').textContent = got.size === p.bring.length ? 'Lo tienes todo.' : '';
+  });
+  el('nx').addEventListener('click', () => go('place_steps', k));
+};
+SCREENS.place_steps = (k) => {
+  const p = getPlaces()[k];
+  const i = Math.min(current.step || 0, p.steps.length - 1), s = p.steps[i];
+  title('Los pasos');
+  current.say = 'Paso ' + (i+1) + '. ' + tx(s[1]);
+  screen.innerHTML = `<div class="progress" aria-label="Paso ${i+1} de ${p.steps.length}">${p.steps.map((_,j)=>`<span class="dot${j<i?' done':''}${j===i?' now':''}"></span>`).join('')}<span style="margin-left:.4rem">Paso ${i+1} de ${p.steps.length}</span></div>
+  <div class="detail">
+    <div class="stage">${stepPic(p, i)}</div>
+    <div class="dtext">
+      <h2>${esc(tx(s[1]))}</h2>
+      <div class="row"><button class="btn" type="button" id="sSay">${ICO.say}Escuchar</button></div>
+      <div class="row">
+        <button class="btn" type="button" id="sPrev" ${i===0?'disabled style="opacity:.4"':''}>${ICO.prev}Anterior</button>
+        ${i < p.steps.length-1 ? `<button class="btn primary" type="button" id="sNext">Siguiente${ICO.next}</button>` : `<button class="btn primary" type="button" id="sEnd">Terminar${ICO.check}</button>`}
+      </div>
+    </div></div>`;
+  el('sSay').addEventListener('click', () => say(current.say));
+  el('sPrev').addEventListener('click', () => { if (i>0){ current.step = i-1; render(); } });
+  if (el('sNext')) el('sNext').addEventListener('click', () => { current.step = i+1; render(); });
+  if (el('sEnd')) el('sEnd').addEventListener('click', () => back());
+};
+SCREENS.place_planB = k => {
+  const p = getPlaces()[k];
+  title('Si algo sale mal');
+  const LEAD = {facil:'Si pasa algo, mira aquí.', claro:'Si pasa algo, mira aquí qué puedes hacer.', detalle:'Si pasa algo que no esperabas, busca aquí lo que te pasa y lee qué puedes hacer.'};
+  current.say = tx(LEAD) + ' ' + p.planB.map(x => 'Si: ' + gx(x[1]) + '. ' + gx(x[2])).join(' ');
+  screen.innerHTML = `${lead(LEAD)}
+  <div class="plan">${p.planB.map(x => `<div class="planitem">${img(x[0],'')}<div><b>${esc(gx(x[1]))}</b><p>${esc(gx(x[2]))}</p>${x[3] ? `<div class="row" style="margin-top:.6rem"><button class="btn small primary" type="button" data-a="${x[3]}">${x[3]==='help'?'Tarjeta de ayuda':'Respirar'}</button></div>` : ''}</div></div>`).join('')}</div>`;
+  on('[data-a]', b => go(b.dataset.a === 'help' ? 'help' : 'breath'));
+};
+
+/* Cambiar un sitio: nombre, cómo es, qué llevar, pasos con foto propia */
+function shrinkPhoto(file, cb){
+  const r = new FileReader();
+  r.onload = () => { const im = new Image();
+    im.onload = () => { const sc = Math.min(1, 480 / Math.max(im.width, im.height)); const c = document.createElement('canvas');
+      c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.72)); };
+    im.onerror = () => cb(null); im.src = r.result; };
+  r.onerror = () => cb(null); r.readAsDataURL(file);
+}
+SCREENS.placeEdit = k => {
+  const ps = getPlaces(), isNew = !ps[k];
+  const d = current.draft || (current.draft = isNew ? newPlace() : clone(ps[k]));
+  title(isNew ? 'Nuevo sitio' : 'Cambiar sitio');
+  current.say = isNew ? 'Escribe el nombre del sitio. Después cambia lo que quieras y pulsa Guardar.' : 'Cambia lo que quieras y pulsa Guardar.';
+  const LV = ['Poco','Medio','Mucho'];
+  screen.innerHTML = `<form id="pForm" class="settings" style="max-width:none" novalidate>
+    <div class="set" style="display:block"><label for="pName"><b>Nombre del sitio</b><p>Por ejemplo: Ir al banco.</p></label><input id="pName" class="field" type="text" value="${esc(d.l)}"></div>
+    <h2 class="h">Cómo es</h2>
+    ${d.facts.map((f, j) => `<div class="set" style="display:block"><label for="ft${j}"><b>${f[0]}</b></label>
+      ${f[1] !== '' ? `<div class="seg" role="group" aria-label="${f[0]}" style="margin-top:.5rem">${LV.map((n, x) => `<button type="button" data-lv="${j}:${x+1}" aria-pressed="${f[1] === x+1}">${n}</button>`).join('')}</div>` : ''}
+      <input id="ft${j}" class="field" type="text" data-ft="${j}" placeholder="${f[0] === 'Tiempo' ? 'Por ejemplo: 30 minutos' : 'Escribe algo más, si quieres'}" value="${esc(f[2])}"></div>`).join('')}
+    <h2 class="h">Qué llevar</h2><p class="note">Toca lo que tienes que llevar.</p>
+    <div class="check">${Object.keys(BRING_L).map(b => `<button class="tile" type="button" data-br="${b}" aria-pressed="${d.bring.includes(b)}">${img(b)}<b>${BRING_L[b]}</b></button>`).join('')}</div>
+    <h2 class="h">Los pasos</h2><p class="note">Puedes poner una foto de tu sitio en cada paso. Si cambias el texto de un paso, se usa en los tres niveles.</p>
+    <div class="plan" id="stepsEd"></div>
+    <div class="row"><button class="btn" type="button" id="addStep">${ICO.plus}Añadir un paso</button></div>
+    <p class="msg" id="pMsg" role="status"></p>
+    <div class="row"><button class="btn primary" type="submit">${ICO.check}Guardar</button>
+      ${isNew ? '' : d.custom ? `<button class="btn" type="button" id="pDrop">Borrar este sitio</button>` : (PLACES[k] ? `<button class="btn" type="button" id="pReset">Volver al ejemplo</button>` : '')}</div>
+  </form>`;
+  const readSteps = () => screen.querySelectorAll('[data-st]').forEach(t => { if (t.value !== t.dataset.orig) d.steps[+t.dataset.st][1] = t.value.trim(); });
+  const paintSteps = () => {
+    el('stepsEd').innerHTML = d.steps.map((st, i) => `<div class="planitem" style="grid-template-columns:120px minmax(0,1fr);align-items:start">
+      <div class="thumb">${stepPic(d, i, 'pic')}</div>
+      <div><label for="st${i}"><b>Paso ${i+1}</b></label>
+        <textarea id="st${i}" class="field" rows="2" data-st="${i}" data-orig="${esc(tx(st[1]))}">${esc(tx(st[1]))}</textarea>
+        <input type="file" accept="image/*" data-ph="${i}" hidden>
+        <div class="row" style="margin-top:.6rem;gap:.6rem">
+          <button class="btn small" type="button" data-pick="${i}">${ICO.camera}${st[2] ? 'Cambiar foto' : 'Poner foto'}</button>
+          ${st[2] ? `<button class="btn small" type="button" data-rp="${i}">Quitar foto</button>` : ''}
+          ${d.steps.length > 1 ? `<button class="btn small" type="button" data-rm="${i}">Quitar paso</button>` : ''}
+        </div></div></div>`).join('');
+    const host = el('stepsEd');
+    host.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => host.querySelector(`[data-ph="${b.dataset.pick}"]`).click()));
+    host.querySelectorAll('[data-ph]').forEach(inp => inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      el('pMsg').textContent = 'Preparando la foto…';
+      shrinkPhoto(f, url => { readSteps(); if (url){ d.steps[+inp.dataset.ph][2] = url; el('pMsg').textContent = 'Foto puesta. Pulsa Guardar.'; } else el('pMsg').textContent = 'No se ha podido abrir la foto.'; paintSteps(); });
+    }));
+    host.querySelectorAll('[data-rp]').forEach(b => b.addEventListener('click', () => { readSteps(); d.steps[+b.dataset.rp].length = 2; paintSteps(); }));
+    host.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { readSteps(); d.steps.splice(+b.dataset.rm, 1); paintSteps(); }));
+  };
+  paintSteps();
+  on('[data-lv]', b => { const [j, v] = b.dataset.lv.split(':').map(Number); d.facts[j][1] = v; screen.querySelectorAll(`[data-lv^="${j}:"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  on('[data-br]', b => { const x = b.dataset.br, i = d.bring.indexOf(x); i < 0 ? d.bring.push(x) : d.bring.splice(i, 1); b.setAttribute('aria-pressed', i < 0); });
+  el('addStep').addEventListener('click', () => { readSteps(); d.steps.push([d.img, '']); paintSteps(); el('st' + (d.steps.length - 1)).focus(); });
+  el('pForm').addEventListener('submit', e => {
+    e.preventDefault(); readSteps();
+    d.l = el('pName').value.trim();
+    if (!d.l){ el('pMsg').textContent = 'Escribe el nombre del sitio.'; el('pName').focus(); return; }
+    screen.querySelectorAll('[data-ft]').forEach(t => d.facts[+t.dataset.ft][2] = t.value.trim());
+    d.steps = d.steps.filter(x => tx(x[1]).trim() || x[2]);
+    if (!d.steps.length) d.steps = [[d.img, 'Ve al sitio.']];
+    const all = getPlaces(); all[k] = d;
+    if (!store.set('lf4-places', all)){ el('pMsg').textContent = 'No hay espacio para guardar. Quita alguna foto y prueba otra vez.'; return; }
+    if (isNew){ current = {name:'place', arg:k}; render(); } else back();
+  });
+  const confirmBtn = (id, warn, fn) => { if (!el(id)) return; let armed = false;
+    el(id).addEventListener('click', () => { if (!armed){ armed = true; el(id).textContent = 'Toca otra vez para confirmar'; el('pMsg').textContent = warn; return; } fn(); }); };
+  confirmBtn('pDrop', 'Se borrará este sitio y sus fotos.', () => {
+    const all = getPlaces(); delete all[k]; store.set('lf4-places', all);
+    trail = trail.filter(t => t.arg !== k && !(t.arg && t.arg.k === k)); back(); });
+  confirmBtn('pReset', 'Se quitarán tus cambios y tus fotos de este sitio.', () => {
+    const all = getPlaces(); all[k] = clone(PLACES[k]); store.set('lf4-places', all); back(); });
+};
+
+/* ---------- Mi día en pasos ---------- */
+const DAYS = ['L','M','X','J','V','S','D'], DAYS_L = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const ALL = [0,1,2,3,4,5,6];
+const PICK = [['comer','Comer'],['beber','Beber'],['cafe','Desayunar'],['ducha','Ducharse'],['dientes','Lavarse los dientes'],['manos','Lavarse las manos'],['ropa','Vestirse'],['pijama','Pijama'],['dormir','Dormir'],['descansar','Descansar'],['trabajo','Trabajar'],['bus','Autobús'],['pasear','Pasear'],['comprar','Comprar'],['medico','Médico'],['telefono','Llamar'],['hablar','Hablar con alguien'],['escribir','Escribir'],['musica','Música'],['cine','Cine'],['ocio','Tiempo libre'],['respirar','Respirar'],['casa','Casa'],['llaves','Salir de casa'],['comida','Cocinar']];
+const defaultDay = () => ({avisos:'pantalla', items:[
+ {id:'d1', h:'08:00', l:'Desayunar', k:'cafe', days:ALL.slice()},
+ {id:'d2', h:'08:30', l:'Ducharse y vestirse', k:'ducha', days:ALL.slice()},
+ {id:'d3', h:'09:00', l:'Ir al trabajo', k:'trabajo', days:[0,1,2,3,4]},
+ {id:'d4', h:'14:00', l:'Comer', k:'comer', days:ALL.slice()},
+ {id:'d5', h:'16:00', l:'Descansar', k:'descansar', days:ALL.slice()},
+ {id:'d6', h:'18:00', l:'Pasear', k:'pasear', days:ALL.slice()},
+ {id:'d7', h:'21:00', l:'Cenar', k:'comer', days:ALL.slice()},
+ {id:'d8', h:'22:30', l:'Lavarse los dientes y dormir', k:'dormir', days:ALL.slice()}], example:true});
+const getDay = () => store.get('lf5-day', null) || defaultDay();
+const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); };
+const getDone = () => { const v = store.get('lf5-done', null); return v && v.date === todayKey() ? v : {date: todayKey(), ids: [], notified: []}; };
+const weekday = () => (new Date().getDay() + 6) % 7;
+const toMin = h => { const [a, b] = String(h || '0:0').split(':').map(Number); return (a || 0) * 60 + (b || 0); };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const todayItems = (d = getDay()) => d.items.filter(it => it.days.includes(weekday())).sort((a, b) => toMin(a.h) - toMin(b.h));
+const itemPic = (it, cls='pic') => it.ph ? `<img class="${cls} photo" src="${it.ph}" alt="">` : img(IMG[it.k] ? it.k : 'casa', cls);
+const dayPics = () => getDay().pics !== false;
+const itemImgSrc = it => it.ph || IMG[it.k] || IMG.casa;
+/* Ahora = lo último que ya ha empezado, si no está hecho; si no, lo siguiente. Lo que se pasó sin marcar no se reprocha */
+function dayNow(){
+  const list = todayItems(), done = getDone().ids, n = nowMin();
+  const started = list.filter(it => toMin(it.h) <= n), last = started[started.length - 1];
+  const upcoming = list.filter(it => toMin(it.h) > n && !done.includes(it.id));
+  const cur = last && !done.includes(last.id) ? last : upcoming[0] || null;
+  const after = cur ? upcoming.filter(it => it !== cur)[0] || null : null;
+  return {list, done, cur, after, isNow: !!(cur && toMin(cur.h) <= n)};
+}
+const soonMin = (cur, isNow) => { const m = toMin(cur.h) - nowMin(), a = getDay().antes ?? 5; return !isNow && a && m > 0 && m <= a ? m : 0; };
+const whenL = (cur, isNow) => { const m = soonMin(cur, isNow); return isNow ? 'Ahora' : m ? (m === 1 ? 'Dentro de 1 minuto' : 'Dentro de ' + m + ' minutos') : 'Lo siguiente'; };
+function homeDayCard(){
+  const {cur, isNow} = dayNow();
+  if (!cur) return '';
+  const pics = dayPics();
+  return `<button class="planitem${pics ? '' : ' nopic'}" type="button" data-go="day" style="text-align:left;font:inherit;color:inherit;cursor:pointer;max-width:720px;border-color:var(--amber)">${pics ? itemPic(cur, '') : ''}<div><span class="when">${whenL(cur, isNow)} · ${esc(cur.h)}</span><b style="margin-top:.3rem">${esc(cur.l)}</b></div></button>`;
+}
+
+SCREENS.day = () => {
+  title('Mi día');
+  const d = getDay(), {list, done, cur, after, isNow} = dayNow(), pics = d.pics !== false;
+  const LEAD = {facil:'Esto es lo que toca hoy.', claro:'Esto es lo que toca hoy, ' + DAYS_L[weekday()] + '. Cuando termines algo, pulsa Hecho.', detalle:'Esto es lo que toca hoy, ' + DAYS_L[weekday()] + '. Cuando termines algo, pulsa Hecho. Si te equivocas, toca la fila en la lista para quitar la marca. Las horas son una guía, no pasa nada si cambian.'};
+  current.say = !list.length ? 'Hoy no hay nada apuntado.' : cur ? (isNow ? 'Ahora toca: ' : 'Lo siguiente: ') + cur.l + '. A las ' + cur.h + '.' + (after ? ' Después: ' + after.l + '.' : '') : 'No hay nada más por hoy.';
+  screen.innerHTML = `${lead(LEAD)}
+  ${d.example ? `<p><span class="example">Ejemplo: cámbialo por tu día</span></p>` : ''}
+  ${!list.length ? `<div class="sugg">Hoy no hay nada apuntado. Pulsa «Cambiar mi día» para añadir cosas.</div>`
+   : cur ? `<div class="daynow${pics ? '' : ' nopic'}">
+      ${pics ? `<div class="stage">${itemPic(cur)}</div>` : ''}
+      <div class="dtext"><span class="when">${whenL(cur, isNow)} · ${esc(cur.h)}</span><h2>${esc(cur.l)}</h2>
+        <div class="row"><button class="btn primary" type="button" id="dDone">${ICO.check}Hecho</button><button class="btn" type="button" id="dSay">${ICO.say}Escuchar</button></div></div></div>
+     ${after ? `<div class="planitem${pics ? '' : ' nopic'}" style="max-width:720px">${pics ? itemPic(after, '') : ''}<div><span class="when" style="background:var(--teal-soft);color:var(--teal-dark)">Después · ${esc(after.h)}</span><b style="margin-top:.3rem">${esc(after.l)}</b></div></div>` : ''}`
+   : `<div class="sugg">No hay nada más por hoy.</div>`}
+  ${list.length ? `<h2 class="h">Todo el día</h2><p class="note">Toca una fila para marcarla como hecha o quitar la marca.</p>
+  <div class="plan">${list.map(it => `<button class="dayrow${cur && it.id === cur.id ? ' cur' : ''}${pics ? '' : ' nopic'}" type="button" data-it="${it.id}" aria-pressed="${done.includes(it.id)}"><time>${esc(it.h)}</time>${pics ? itemPic(it, '') : ''}<b>${esc(it.l)}</b><span class="tag">${done.includes(it.id) ? 'Hecho' : ''}</span></button>`).join('')}</div>` : ''}
+  <div class="row">${adm(`<button class="btn" type="button" id="dEdit">${ICO.edit}Cambiar mi día</button>`)}<button class="btn" type="button" id="dPics" aria-pressed="${!pics}">${pics ? 'Quitar los dibujos' : 'Poner los dibujos'}</button></div>`;
+  const mark = (id, on_) => { const st = getDone(); st.ids = st.ids.filter(x => x !== id); if (on_) st.ids.push(id); store.set('lf5-done', st); };
+  if (el('dDone')) el('dDone').addEventListener('click', () => { mark(cur.id, true); hideNotice(); render(); });
+  if (el('dSay')) el('dSay').addEventListener('click', () => say(current.say));
+  on('[data-it]', b => { mark(b.dataset.it, b.getAttribute('aria-pressed') !== 'true'); render(); });
+  if (el('dEdit')) el('dEdit').addEventListener('click', () => go('dayEdit'));
+  el('dPics').addEventListener('click', () => { const x = getDay(); x.pics = !pics; store.set('lf5-day', x); render(); });
+  hideNotice();
+};
+
+SCREENS.dayEdit = () => {
+  const d = current.draft || (current.draft = clone(getDay()));
+  title('Cambiar mi día');
+  current.say = 'Cambia las horas, los nombres y los dibujos. Elige qué días toca cada cosa. Después pulsa Guardar.';
+  screen.innerHTML = `${lead({facil:'Cambia lo que quieras y pulsa Guardar.', claro:'Cambia las horas, los nombres y los dibujos. Después pulsa Guardar.', detalle:'Cambia las horas, los nombres y los dibujos. Elige qué días de la semana toca cada cosa. Puedes poner una foto tuya en lugar del dibujo. Después pulsa Guardar.'})}
+  <form id="dForm" class="settings" style="max-width:none" novalidate>
+    <div class="plan" id="itemsEd"></div>
+    <div class="row"><button class="btn" type="button" id="addIt">${ICO.plus}Añadir algo</button></div>
+    <div class="set"><div><b>Dibujos</b><p>Si no los necesitas, quítalos y solo se verá la hora y lo que toca.</p></div>
+      <div class="seg" role="group" aria-label="Dibujos">${[[true,'Con dibujos'],[false,'Solo texto']].map(([v, n]) => `<button type="button" data-pc="${v}" aria-pressed="${(d.pics !== false) === v}">${n}</button>`).join('')}</div></div>
+    <div class="set" style="display:block"><b>Aviso antes del cambio</b><p>Un aviso unos minutos antes, para ir terminando lo que haces.</p>
+      <div class="seg" role="group" aria-label="Aviso antes del cambio" style="margin-top:.5rem">${[[0,'No'],[5,'5 minutos antes'],[10,'10 minutos antes']].map(([v, n]) => `<button type="button" data-an="${v}" aria-pressed="${(d.antes ?? 5) === v}">${n}</button>`).join('')}</div></div>
+    <div class="set" style="display:block"><b>Avisos</b><p>Cuando llega la hora, sale un aviso arriba de la pantalla. Solo funciona con la app abierta.</p>
+      <div class="seg" role="group" aria-label="Avisos" style="margin-top:.5rem">${[['no','Sin avisos'],['pantalla','Solo en pantalla'],['sonido','Pantalla y sonido suave']].map(([v, n]) => `<button type="button" data-av="${v}" aria-pressed="${d.avisos === v}">${n}</button>`).join('')}</div></div>
+    <p class="msg" id="dMsg" role="status"></p>
+    <div class="row"><button class="btn primary" type="submit">${ICO.check}Guardar</button>${d.example ? '' : `<button class="btn" type="button" id="dReset">Volver al ejemplo</button>`}</div>
+  </form>`;
+  let picking = -1;
+  const readItems = () => screen.querySelectorAll('[data-ih]').forEach(t => { const i = +t.dataset.ih; d.items[i].h = t.value || d.items[i].h; d.items[i].l = el('il' + i).value; });
+  const paint = () => {
+    el('itemsEd').innerHTML = d.items.map((it, i) => `<div class="planitem" style="grid-template-columns:120px minmax(0,1fr);align-items:start">
+      <div class="thumb">${itemPic(it)}</div>
+      <div style="display:flex;flex-direction:column;gap:.5rem;min-width:0">
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end">
+          <label style="flex:0 0 9rem"><b>Hora</b><input class="field" type="time" data-ih="${i}" value="${esc(it.h)}"></label>
+          <label style="flex:1 1 12rem;min-width:0" for="il${i}"><b>Qué toca</b><input id="il${i}" class="field" type="text" value="${esc(it.l)}"></label></div>
+        <div><b style="font-size:1.1rem">Qué días</b><div class="days" role="group" aria-label="Qué días" style="margin-top:.3rem">${DAYS.map((x, j) => `<button type="button" data-dy="${i}:${j}" aria-pressed="${it.days.includes(j)}" aria-label="${DAYS_L[j]}">${x}</button>`).join('')}</div></div>
+        <input type="file" accept="image/*" data-iph="${i}" hidden>
+        <div class="row" style="gap:.6rem">
+          <button class="btn small" type="button" data-pk="${i}">Cambiar dibujo</button>
+          <button class="btn small" type="button" data-ip="${i}">${ICO.camera}${it.ph ? 'Cambiar foto' : 'Poner foto'}</button>
+          ${it.ph ? `<button class="btn small" type="button" data-irp="${i}">Quitar foto</button>` : ''}
+          <button class="btn small" type="button" data-irm="${i}">Quitar</button></div>
+        ${picking === i ? `<div class="pickgrid">${PICK.map(([k, n]) => `<button class="tile" type="button" data-pi="${k}" aria-pressed="${it.k === k && !it.ph}">${img(k)}<b>${n}</b></button>`).join('')}</div>` : ''}
+      </div></div>`).join('') || '<p class="note">No hay nada. Pulsa «Añadir algo».</p>';
+    const host = el('itemsEd');
+    host.querySelectorAll('[data-dy]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.dy.split(':').map(Number); const ds = d.items[i].days; ds.includes(j) ? ds.splice(ds.indexOf(j), 1) : ds.push(j); b.setAttribute('aria-pressed', ds.includes(j)); }));
+    host.querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => { readItems(); picking = picking === +b.dataset.pk ? -1 : +b.dataset.pk; paint(); }));
+    host.querySelectorAll('[data-pi]').forEach(b => b.addEventListener('click', () => { readItems(); const it = d.items[picking]; it.k = b.dataset.pi; delete it.ph; if (!it.l.trim()) it.l = PICK.find(p => p[0] === it.k)[1]; picking = -1; paint(); }));
+    host.querySelectorAll('[data-ip]').forEach(b => b.addEventListener('click', () => host.querySelector(`[data-iph="${b.dataset.ip}"]`).click()));
+    host.querySelectorAll('[data-iph]').forEach(inp => inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0]; if (!f) return; el('dMsg').textContent = 'Preparando la foto…';
+      shrinkPhoto(f, url => { readItems(); if (url){ d.items[+inp.dataset.iph].ph = url; el('dMsg').textContent = 'Foto puesta. Pulsa Guardar.'; } else el('dMsg').textContent = 'No se ha podido abrir la foto.'; paint(); });
+    }));
+    host.querySelectorAll('[data-irp]').forEach(b => b.addEventListener('click', () => { readItems(); delete d.items[+b.dataset.irp].ph; paint(); }));
+    host.querySelectorAll('[data-irm]').forEach(b => b.addEventListener('click', () => { readItems(); d.items.splice(+b.dataset.irm, 1); picking = -1; paint(); }));
+  };
+  paint();
+  el('addIt').addEventListener('click', () => { readItems(); d.items.push({id:'i' + Date.now(), h:'12:00', l:'', k:'casa', days:ALL.slice()}); picking = d.items.length - 1; paint(); el('il' + (d.items.length - 1)).focus(); });
+  on('[data-pc]', b => { d.pics = b.dataset.pc === 'true'; screen.querySelectorAll('[data-pc]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  on('[data-an]', b => { d.antes = +b.dataset.an; screen.querySelectorAll('[data-an]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  on('[data-av]', b => { d.avisos = b.dataset.av; screen.querySelectorAll('[data-av]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  el('dForm').addEventListener('submit', e => {
+    e.preventDefault(); readItems();
+    d.items = d.items.filter(it => it.l.trim()).map(it => Object.assign(it, {l: it.l.trim()}));
+    d.items.sort((a, b) => toMin(a.h) - toMin(b.h));
+    delete d.example;
+    if (!store.set('lf5-day', d)){ el('dMsg').textContent = 'No hay espacio para guardar. Quita alguna foto y prueba otra vez.'; return; }
+    back();
+  });
+  if (el('dReset')){ let armed = false; el('dReset').addEventListener('click', () => {
+    if (!armed){ armed = true; el('dReset').textContent = 'Toca otra vez para confirmar'; el('dMsg').textContent = 'Se borrará tu día y volverá el ejemplo.'; return; }
+    try { localStorage.removeItem('lf5-day'); } catch(e){} back(); }); }
+};
+
+/* Avisos: solo con la app abierta, sin ventanas emergentes; aparecen arriba y se quitan con «Vale» */
+function hideNotice(){ el('notice').hidden = true; }
+function chime(){
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume();
+    [523.25, 659.25].forEach((f, i) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * 0.45;
+      o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 1.3); });
+  } catch(e){}
+}
+function checkDay(){
+  if (!current || current.name === 'intro') return;
+  const d = getDay(); if (d.avisos === 'no' || settings.hidden.includes('day')) return;
+  const st = getDone(), n = nowMin(), ante = d.antes ?? 5;
+  st.pre = st.pre || [];
+  const pre = ante ? todayItems(d).filter(it => toMin(it.h) - n > 0 && toMin(it.h) - n <= ante && !st.ids.includes(it.id) && !st.pre.includes(it.id)) : [];
+  if (pre.length){
+    const it = pre[0], m = toMin(it.h) - n; st.pre.push(it.id); store.set('lf5-done', st);
+    if (current.name === 'day'){ render(); return; }
+    showNotice(it, d, (m === 1 ? 'Dentro de 1 minuto: ' : 'Dentro de ' + m + ' minutos: ') + it.l, 'Ve terminando lo que estás haciendo.');
+    return;
+  }
+  const due = todayItems(d).filter(it => toMin(it.h) <= n && n - toMin(it.h) < 30 && !st.ids.includes(it.id) && !st.notified.includes(it.id));
+  if (!due.length) return;
+  const it = due[due.length - 1];
+  st.notified.push(...due.map(x => x.id)); store.set('lf5-done', st);
+  if (current.name === 'day'){ render(); return; }
+  showNotice(it, d, 'Ahora toca: ' + it.l, 'Son las ' + it.h + '.');
+}
+function showNotice(it, d, t, p){
+  el('nImg').src = itemImgSrc(it); el('nImg').hidden = d.pics === false; el('notice').style.gridTemplateColumns = d.pics === false ? '1fr' : ''; el('nT').textContent = t; el('nP').textContent = p;
+  el('notice').hidden = false;
+  if (d.avisos === 'sonido') chime();
+}
+el('nOk').addEventListener('click', hideNotice);
+el('nSee').addEventListener('click', () => { hideNotice(); if (current.name !== 'day') go('day'); });
+setInterval(checkDay, 20000);
+
+/* ---------- Practicar entrevistas (diálogos con ramas, sin puntos) ---------- */
+/* Cada respuesta tiene un tipo: bien (buena respuesta), vale (se puede decir mejor), otra (prueba otra). Nunca se dice «mal». */
+const INTERVIEWS = {
+ entrevista:{l:'Entrevista de trabajo', sub:'Desde que llegas hasta que te despides', img:'trabajo', steps:[
+  {who:'Recepcionista', k:'recep', ctx:'Llegas a la empresa 10 minutos antes. Hay una persona en la entrada.', q:'Buenos días. ¿En qué puedo ayudarle?', opts:[
+   ['Vengo a la entrevista.', 'vale', 'Está bien. Si dices también tu nombre y la hora, te atienden antes.'],
+   ['Buenos días. Me llamo… Tengo una entrevista a las 10.', 'bien', 'Buena respuesta. Has saludado, has dicho tu nombre y la hora.'],
+   ['No digo nada y espero.', 'otra', 'Es normal ponerse nervioso o nerviosa. Prueba a saludar y decir que tienes una entrevista.']]},
+  {who:'Marta, la entrevistadora', k:'mano', ctx:'Una mujer sale a buscarte y te tiende la mano.', q:'Hola, soy Marta. Pase y siéntese, por favor.', opts:[
+   ['Hola, {encantado|encantada}. Gracias.', 'bien', 'Buena respuesta. Si no te gusta dar la mano, puedes saludar con la cabeza y sonreír. También está bien.'],
+   ['Entro y me siento sin decir nada.', 'vale', 'Puedes hacerlo, pero un saludo corto ayuda a empezar bien. Por ejemplo: «Hola, gracias».'],
+   ['Hola. ¿Tardaremos mucho?', 'otra', 'Es normal querer saber cuánto dura. Mejor pregúntalo al final. Al principio, saluda y da las gracias.']]},
+  {who:'Marta', k:'hablar', ctx:'Os sentáis en una mesa, una persona frente a la otra.', q:'Hábleme un poco de usted.', opts:[
+   ['Me encantan los trenes. Sé todas las líneas de la ciudad y los horarios de memoria…', 'vale', 'Tus intereses son importantes. Habla de ellos poco tiempo y relaciónalos con el trabajo. Por ejemplo: «Me gusta el orden y los horarios».'],
+   ['No sé qué decir.', 'otra', 'Esta pregunta sale casi siempre, así que la puedes preparar. Di tres cosas: qué has estudiado, dónde has trabajado y qué te gusta hacer.'],
+   ['He estudiado jardinería. He trabajado un año en un vivero. Me gusta el trabajo tranquilo y bien hecho.', 'bien', 'Buena respuesta. Es corta y dice tres cosas: estudios, experiencia y lo que te gusta.']]},
+  {who:'Marta', k:'trabajo', q:'¿Por qué quiere trabajar aquí?', opts:[
+   ['Porque necesito dinero.', 'vale', 'Es verdad para casi todo el mundo, pero di también algo del trabajo. Por ejemplo: «Me gusta trabajar con plantas».'],
+   ['Me gusta este trabajo y la empresa está cerca de mi casa. Puedo llegar siempre a tiempo.', 'bien', 'Buena respuesta. Das razones claras y una ventaja para la empresa: llegar a tiempo.'],
+   ['Porque me lo ha dicho mi madre.', 'otra', 'Mejor di algo tuyo: qué te gusta de este trabajo o qué sabes hacer.']]},
+  {who:'Marta', k:'contento', q:'¿Cuál es su punto fuerte?', opts:[
+   ['Soy una persona puntual y me fijo mucho en los detalles.', 'bien', 'Buena respuesta. Si puedes, añade un ejemplo: «En mi otro trabajo nunca llegué tarde».'],
+   ['Todo se me da bien.', 'vale', 'Mejor di una o dos cosas concretas. Así la persona te cree más.'],
+   ['No tengo.', 'otra', 'Todas las personas tenemos puntos fuertes. Piensa en qué te dicen otras personas que haces bien: ser puntual, ordenado u ordenada, constante…']]},
+  {who:'Marta', k:'escribir', q:'¿Necesita alguna adaptación en el puesto?', opts:[
+   ['No entiendo la pregunta.', 'bien', 'Está muy bien preguntar. Puedes decir: «¿Me lo puede explicar de otra forma?». Adaptación quiere decir cambios que te ayudan a trabajar mejor.'],
+   ['Sí. Me ayuda recibir las instrucciones por escrito y trabajar en un sitio con poco ruido.', 'bien', 'Buena respuesta. Dices qué te ayuda de forma clara. Contarlo o no es tu decisión.'],
+   ['No, nada.', 'vale', 'Está bien. Es tu decisión. Si más adelante necesitas algo, lo puedes pedir.']]},
+  {who:'Marta', k:'preguntar', q:'¿Tiene alguna pregunta?', opts:[
+   ['No.', 'vale', 'Puedes decir que no, pero es mejor llevar una pregunta preparada. Así ves que te interesa el trabajo.'],
+   ['Sí. ¿Cuál sería mi horario? ¿Quién me explicaría las tareas el primer día?', 'bien', 'Buena respuesta. Son preguntas útiles y te ayudan a saber qué va a pasar.'],
+   ['¿Cuánto voy a cobrar?', 'vale', 'Es una pregunta normal. Si la haces, mejor junto a otra, por ejemplo sobre el horario.']]},
+  {who:'Marta', k:'despedir', q:'Muchas gracias por venir. Le llamaremos la semana que viene.', opts:[
+   ['Me levanto y me voy.', 'vale', 'Antes de irte, despídete con una frase corta. Por ejemplo: «Gracias a usted. Hasta luego».'],
+   ['Gracias a usted. Hasta luego.', 'bien', 'Buena respuesta. Terminas con educación y das las gracias.'],
+   ['¿Me han cogido?', 'otra', 'Es normal querer saberlo ya. Hoy no te lo pueden decir. Te llamarán la semana que viene.']]}
+ ]},
+ primerdia:{l:'Primer día de trabajo', sub:'Presentarte, preguntar y pedir lo que necesitas', img:'comp', steps:[
+  {who:'Luis, un compañero', k:'mano', ctx:'Llegas a tu nuevo trabajo. Un compañero se acerca.', q:'¡Hola! Tú eres la persona nueva, ¿verdad?', opts:[
+   ['Sí. Me llamo… Hoy es mi primer día.', 'bien', 'Buena respuesta. Dices tu nombre y que eres {nuevo|nueva}. Así te ayudan.'],
+   ['Sí.', 'vale', 'Está bien. Si añades tu nombre, la otra persona sabe cómo llamarte.'],
+   ['Miro al suelo y no contesto.', 'otra', 'Es normal sentir nervios el primer día. Basta con una frase corta: «Sí, me llamo…».']]},
+  {who:'Ana, tu jefa', k:'hablar', ctx:'Tu jefa te explica la primera tarea muy rápido.', q:'Ordena esas cajas por fecha y luego llévalas al almacén del fondo.', opts:[
+   ['Perdone, ¿me lo puede repetir más despacio? ¿O me lo puede escribir?', 'bien', 'Buena respuesta. Pedir que te repitan algo es normal y evita errores.'],
+   ['Digo que sí aunque no lo he entendido.', 'otra', 'Si no lo entiendes, es mejor preguntar ahora. Puedes decir: «¿Me lo puede repetir?».'],
+   ['Vale. ¿Por qué fecha empiezo, la más antigua?', 'bien', 'Buena respuesta. Preguntar un detalle te ayuda a hacerlo bien.']]},
+  {who:'Luis', k:'descanso', ctx:'Es la hora del descanso.', q:'Vamos a tomar un café a la cafetería. ¿Vienes?', opts:[
+   ['Sí, gracias. Voy con vosotros.', 'bien', 'Buena respuesta. Si te apetece, es una buena forma de conocer a tus compañeros.'],
+   ['Hoy prefiero descansar en un sitio tranquilo. Gracias. Otro día voy.', 'bien', 'Buena respuesta. Puedes decir que no con educación. Descansar como tú necesitas también es importante.'],
+   ['No.', 'vale', 'Puedes decir que no. Si añades «gracias» o «otro día», la otra persona lo entiende mejor.']]},
+  {who:'Ana', k:'tapones', ctx:'En tu puesto hay mucho ruido y te cuesta concentrarte.', q:'¿Qué tal vas? ¿Todo bien?', opts:[
+   ['Bien, pero hay mucho ruido. ¿Puedo usar mis cascos mientras trabajo?', 'bien', 'Buena respuesta. Dices lo que pasa y propones una solución.'],
+   ['Sí, todo bien.', 'vale', 'Si algo te molesta, es mejor decirlo. Muchas veces tiene una solución fácil.'],
+   ['Me voy a casa sin decir nada.', 'otra', 'Si no puedes más, avisa antes de irte. Puedes decir: «Necesito salir un momento».']]},
+  {who:'Ana', k:'despedir', ctx:'Termina tu primer día.', q:'Muy bien. Nos vemos mañana.', opts:[
+   ['Hasta mañana. ¿A qué hora tengo que venir?', 'bien', 'Buena respuesta. Te despides y confirmas el horario.'],
+   ['Me voy sin despedirme.', 'vale', 'Antes de irte, di «Hasta mañana». Es corto y queda bien.'],
+   ['Adiós.', 'bien', 'Buena respuesta. Una despedida corta es suficiente.']]}
+ ]}
+};
+const IV_TAG = {bien:['Buena respuesta','var(--teal-soft)','var(--teal)'], vale:['Se puede decir mejor','var(--amber-soft)','var(--amber)'], otra:['Prueba otra respuesta','var(--surface)','var(--line)']};
+const getIv = () => store.get('lf6-iv', {});
+
+SCREENS.interview = () => {
+  title('Entrevistas');
+  const saved = getIv();
+  const LEAD = {facil:'Practica qué decir en una entrevista.', claro:'Practica qué decir en una entrevista de trabajo o en tu primer día. No hay puntos.', detalle:'Practica qué decir en una entrevista de trabajo o en tu primer día. Elige una respuesta y lee el comentario. Puedes probar todas las respuestas y repetir cuando quieras. No hay puntos.'};
+  current.say = tx(LEAD) + ' ' + Object.values(INTERVIEWS).map(x => x.l).join('. ');
+  screen.innerHTML = `${lead(LEAD)}
+  <div class="menu">${Object.entries(INTERVIEWS).map(([k, x]) => `<button class="choice" type="button" data-sc="${k}"><span class="badge b-teal">${img(IMG[x.img] ? x.img : 'trabajo','pic')}</span><span><strong>${x.l}</strong><span class="sub">${x.sub}</span></span></button>`).join('')}
+  ${Object.keys(saved).length ? `<button class="choice" type="button" id="toMine"><span class="badge b-amber">${img('escribir','pic')}</span><span><strong>Mis respuestas</strong><span class="sub">Repásalas antes de ir</span></span></button>` : ''}</div>`;
+  on('[data-sc]', b => go('interviewQ', {sc:b.dataset.sc, i:0, picks:{}, fails:0, start:Date.now()}));
+  if (el('toMine')) el('toMine').addEventListener('click', () => go('interviewMine'));
+};
+
+SCREENS.interviewQ = st => {
+  const sc = INTERVIEWS[st.sc], n = sc.steps.length;
+  if (st.i >= n){ current = {name:'interviewSum', arg:st}; return SCREENS.interviewSum(st); }
+  const s = sc.steps[st.i];
+  title(sc.l);
+  const sayQ = () => s.who + ' dice: ' + s.q + ' Puedes contestar: ' + s.opts.map((o, j) => (j + 1) + '. ' + gx(o[0])).join(' ');
+  current.say = (s.ctx ? s.ctx + ' ' : '') + sayQ();
+  screen.innerHTML = `${dots(n, st.i)}
+  ${s.ctx ? `<p class="lead">${esc(s.ctx)}</p>` : ''}
+  <div class="ivq"><div class="ivwho">${img(IMG[s.k] ? s.k : 'hablar', '')}<b>${esc(s.who)}</b></div><p class="bubble">${esc(s.q)}</p></div>
+  <h2 class="h">¿Qué contestas?</h2>
+  <div class="plan" id="opts">${s.opts.map((o, j) => `<button class="ivopt" type="button" data-o="${j}" aria-pressed="false">${esc(gx(o[0]))}</button>`).join('')}</div>
+  <div id="fb" role="status"></div>
+  <div class="row"><button class="btn" type="button" id="qSay">${ICO.say}Escuchar</button>
+    <button class="btn primary" type="button" id="qNext" hidden>${st.i < n - 1 ? 'Siguiente' : 'Terminar'}${ICO.next}</button></div>`;
+  el('qSay').addEventListener('click', () => say(sayQ()));
+  on('[data-o]', b => {
+    const j = +b.dataset.o, o = s.opts[j], t = IV_TAG[o[1]];
+    screen.querySelectorAll('[data-o]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    st.picks[st.i] = j; if (o[1] === 'otra') st.fails++;
+    el('fb').innerHTML = `<div class="sugg" style="background:${t[1]};border-color:${t[2]};max-width:none">${o[2].startsWith(t[0]) ? '' : `<b style="display:block;margin-bottom:.3rem">${t[0]}.</b>`}${esc(gx(o[2]))}</div>
+      ${o[1] !== 'bien' ? '<p class="note" style="margin-top:.5rem">Puedes tocar otra respuesta para ver qué pasa.</p>' : ''}`;
+    el('qNext').hidden = false;
+    try { el('fb').scrollIntoView({behavior: settings.motion ? 'smooth' : 'auto', block: 'center'}); } catch(e){}
+    say((o[2].startsWith(t[0]) ? '' : t[0] + '. ') + gx(o[2]));
+  });
+  el('qNext').addEventListener('click', () => { st.i++; render(); });
+};
+
+SCREENS.interviewSum = st => {
+  const sc = INTERVIEWS[st.sc];
+  title('Tus respuestas');
+  const rows = sc.steps.map((s, i) => [s, s.opts[st.picks[i]]]).filter(r => r[1]);
+  current.say = 'Has terminado. Estas son tus respuestas. ' + rows.map(([s, o]) => s.q + ' ' + gx(o[0])).join(' ');
+  screen.innerHTML = `<h2 class="t">Has terminado.</h2>
+  ${lead({facil:'Estas son tus respuestas.', claro:'Estas son las respuestas que has elegido. Puedes guardarlas para repasarlas.', detalle:'Estas son las respuestas que has elegido. Puedes guardarlas en «Mis respuestas» y repasarlas antes de una entrevista de verdad. Si quieres, cámbialas por tus propias palabras.'})}
+  <div class="plan">${rows.map(([s, o], i) => `<div class="planitem nopic"><div><p class="note" style="margin:0">${esc(s.q)}</p>
+    <label class="sr" for="ans${i}" style="position:absolute;left:-9999px">Tu respuesta</label><textarea id="ans${i}" class="field" rows="3" data-q="${esc(s.q)}">${esc(gx(o[0]).replace(/^(Digo|Miro|Entro|Me levanto|Me voy|No digo).*$/, ''))}</textarea>
+    <span class="example" style="margin-top:.4rem;${o[1] === 'bien' ? 'background:var(--teal-soft);color:var(--teal-dark)' : ''}">${IV_TAG[o[1]][0]}</span></div></div>`).join('')}</div>
+  <p class="msg" id="sMsg" role="status"></p>
+  <div class="row"><button class="btn" type="button" id="sSave">${ICO.check}Guardar en Mis respuestas</button>
+    <button class="btn primary" type="button" id="sEnd">Siguiente${ICO.next}</button></div>`;
+  el('sSave').addEventListener('click', () => {
+    const all = getIv();
+    screen.querySelectorAll('[data-q]').forEach(t => { if (t.value.trim()) all[t.dataset.q] = t.value.trim(); });
+    store.set('lf6-iv', all); el('sMsg').textContent = 'Guardado.';
+  });
+  el('sEnd').addEventListener('click', () => { current = {name:'end', arg:{game:'Entrevista: ' + sc.l, fails:st.fails, start:st.start, sc:st.sc}}; render(); });
+};
+
+SCREENS.interviewMine = () => {
+  title('Mis respuestas');
+  const all = getIv(), qs = Object.keys(all);
+  current.say = 'Mis respuestas. ' + qs.map(q => q + ' ' + all[q]).join(' ');
+  screen.innerHTML = `${lead({facil:'Repasa tus respuestas.', claro:'Repasa tus respuestas antes de una entrevista.', detalle:'Repasa tus respuestas antes de una entrevista. Pulsa Escuchar para oír cada pregunta con tu respuesta.'})}
+  <div class="plan">${qs.map((q, i) => `<div class="planitem ivmine"><div><p class="note" style="margin:0">${esc(q)}</p><b style="font-weight:700">${esc(all[q])}</b></div>
+    <div class="row" style="gap:.5rem"><button class="sq" type="button" data-say="${i}" aria-label="Escuchar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+    <button class="btn small" type="button" data-del="${i}">Quitar</button></div></div>`).join('') || '<p class="note">No hay respuestas guardadas.</p>'}</div>`;
+  on('[data-say]', b => { const q = qs[+b.dataset.say]; say(q + ' ' + all[q]); });
+  on('[data-del]', b => { const a = getIv(); delete a[qs[+b.dataset.del]]; store.set('lf6-iv', a); render(); });
+};
+
+/* ---------- Semáforo: verde, ámbar, rojo ---------- */
+const LAMP = {
+ verde:'<svg class="lamp" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#2E8B57"/><path d="M12 20l6 6 10-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ ambar:'<svg class="lamp" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#E7A33E"/><path d="M12 20h16" stroke="#1d1d1b" stroke-width="4" stroke-linecap="round"/></svg>',
+ rojo:'<svg class="lamp" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#C8452F"/><path d="M20 10v13" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="29" r="2.6" fill="#fff"/></svg>'};
+const SEM_L = {verde:'Estoy bien', ambar:'Me cuesta', rojo:'Necesito ayuda'};
+const semLog = c => { const l = store.get('lf7-sem', []); l.push({c, at: Date.now()}); store.set('lf7-sem', l.slice(-200)); };
+/* Mensaje a la persona de confianza: nunca se envía solo; la persona pulsa y elige */
+function helpMsgBlock(urgent){
+  const f = getFicha(), tel = telOf(f.contacto);
+  const msg = (f.nombre ? 'Hola, soy ' + f.nombre + '. ' : 'Hola. ') + (urgent ? 'Necesito ayuda ahora. ¿Me puedes llamar?' : 'Hoy me está costando. ¿Podemos hablar un rato?');
+  if (!f.contacto) return `<div class="sugg">Si escribes tu persona de confianza en Mi ficha, desde aquí podrás enviarle un mensaje.</div>`;
+  return `<div class="panel"><b style="font-size:1.3rem">Avisar a ${esc(f.contacto)}</b><p style="font-size:1.2rem;color:var(--ink)">Mensaje: «${esc(msg)}»</p>
+    <div class="row">${tel ? `<a class="btn primary" href="sms:${tel}?&body=${encodeURIComponent(msg)}" target="_top" style="text-decoration:none">${ICO.share}Enviar mensaje</a><a class="btn" href="tel:${tel}" target="_top" style="text-decoration:none">${ICO.phone}Llamar</a>`
+      : `<button class="btn primary" type="button" id="semShare">${ICO.share}Enviar mensaje</button>`}</div><p class="msg" id="semShareMsg" role="status" style="font-size:1.1rem"></p></div>`;
+}
+const bindHelpMsg = urgent => { if (el('semShare')){ const f = getFicha(); el('semShare').addEventListener('click', () => shareText('Aviso', (f.nombre ? 'Hola, soy ' + f.nombre + '. ' : 'Hola. ') + (urgent ? 'Necesito ayuda ahora. ¿Me puedes llamar?' : 'Hoy me está costando. ¿Podemos hablar un rato?'), el('semShareMsg'))); } };
+SCREENS.semAmber = () => {
+  title('Me cuesta');
+  const LEAD = {facil:'¿Qué te puede ayudar ahora?', claro:'Te está costando. Elige algo que te pueda ayudar ahora.', detalle:'Te está costando. Elige algo que te pueda ayudar ahora. Si no mejora, puedes avisar a tu persona de confianza.'};
+  current.say = tx(LEAD) + ' Respirar. Sonidos suaves. Los sentidos. Avisar a mi persona de confianza.';
+  screen.innerHTML = `${lead(LEAD)}
+  <div class="menu">
+    <button class="choice" type="button" data-go="breath"><span class="badge b-teal">${img('respirar')}</span><span><strong>Respirar</strong><span class="sub">5 respiraciones lentas</span></span></button>
+    <button class="choice" type="button" data-go="sounds"><span class="badge b-teal">${img('lluvia')}</span><span><strong>Sonidos suaves</strong><span class="sub">Tú eliges el volumen</span></span></button>
+    <button class="choice" type="button" data-go="senses"><span class="badge b-teal">${img('ver')}</span><span><strong>Los sentidos</strong><span class="sub">Fíjate en lo que te rodea</span></span></button>
+  </div>
+  ${helpMsgBlock(false)}`;
+  on('[data-go]', b => go(b.dataset.go));
+  bindHelpMsg(false);
+};
+SCREENS.semRed = () => {
+  title('Necesito ayuda');
+  const LEAD = {facil:'Vamos a pedir ayuda.', claro:'Vamos a pedir ayuda. Elige qué hacer.', detalle:'Vamos a pedir ayuda. Puedes avisar a tu persona de confianza, enseñar la tarjeta de ayuda a alguien que esté cerca o respirar despacio.'};
+  current.say = tx(LEAD);
+  screen.innerHTML = `${lead(LEAD)}
+  ${helpMsgBlock(true)}
+  <div class="menu">
+    <button class="choice" type="button" data-go="help"><span class="badge b-amber">${img('ayudar')}</span><span><strong>Tarjeta de ayuda</strong><span class="sub">Enséñala a alguien cerca</span></span></button>
+    <button class="choice" type="button" data-go="breath"><span class="badge b-teal">${img('respirar')}</span><span><strong>Respirar</strong><span class="sub">5 respiraciones lentas</span></span></button>
+  </div>
+  <p class="note">Si es una emergencia, llama al 112.</p>`;
+  on('[data-go]', b => go(b.dataset.go));
+  bindHelpMsg(true);
+};
+
+/* ---------- Los sentidos (5, 4, 3, 2, 1) ---------- */
+const SENSES = [['ver','Mira a tu alrededor. Busca 5 cosas que ves.',5],['oir','Escucha. Busca 4 cosas que oyes.',4],['tocar','Busca 3 cosas que puedes tocar.',3],['oler','Busca 2 cosas que hueles.',2],['respirar','Respira despacio 1 vez.',1]];
+SCREENS.senses = () => {
+  title('Los sentidos');
+  const i = current.step || 0;
+  if (i >= SENSES.length){
+    current.say = 'Has terminado. Puedes volver a empezar cuando quieras.';
+    screen.innerHTML = `<h2 class="t">Has terminado.</h2><p class="lead">Puedes volver a empezar cuando quieras.</p>
+    <div class="row"><button class="btn" type="button" id="again">Otra vez</button><button class="btn primary" type="button" id="toBack">Volver${ICO.next}</button></div>`;
+    el('again').addEventListener('click', () => { current.step = 0; render(); });
+    el('toBack').addEventListener('click', back);
+    return;
+  }
+  const [k, t, n] = SENSES[i]; let got = 0;
+  current.say = t + ' Toca el botón cada vez que encuentres una. No hay prisa.';
+  screen.innerHTML = `${dots(SENSES.length, i)}
+  <div class="detail"><div class="stage">${img(k)}</div>
+   <div class="dtext"><h2>${esc(t)}</h2>
+    ${n > 1 ? `<p class="phrase">Toca el botón cada vez que encuentres una. No hay prisa.</p><div class="count" aria-hidden="true">${Array.from({length:n}, () => '<i></i>').join('')}</div><p class="msg" id="cnt" role="status">0 de ${n}</p>
+    <div class="row"><button class="btn" type="button" id="one">${ICO.plus}Encontré una</button></div>` : ''}
+    <div class="row"><button class="btn" type="button" id="sSay">${ICO.say}Escuchar</button><button class="btn primary" type="button" id="sNext">Siguiente${ICO.next}</button></div></div></div>`;
+  if (el('one')) el('one').addEventListener('click', () => { if (got >= n) return; got++; screen.querySelectorAll('.count i').forEach((x, j) => x.classList.toggle('on', j < got)); el('cnt').textContent = got + ' de ' + n; });
+  el('sSay').addEventListener('click', () => say(current.say));
+  el('sNext').addEventListener('click', () => { current.step = i + 1; render(); });
+};
+
+/* ---------- Practicar: todas las prácticas juntas ---------- */
+SCREENS.train = () => {
+  title('Practicar');
+  const ps = getPlaces(), saved = Object.keys(getIv()).length;
+  const LEAD = {facil:'Elige qué quieres practicar.', claro:'Elige qué quieres practicar. No hay tiempo ni puntos.', detalle:'Elige qué quieres practicar. No hay tiempo ni puntos, y puedes repetir todas las veces que quieras.'};
+  current.say = tx(LEAD) + ' Entrevista de trabajo. Primer día de trabajo. Pagar en una tienda. Los pasos de un sitio.';
+  screen.innerHTML = `${lead(LEAD)}
+  <div class="menu">
+    <button class="choice" type="button" data-iv="entrevista"><span class="badge b-teal">${img('trabajo')}</span><span><strong>Entrevista de trabajo</strong><span class="sub">Qué decir y cómo</span></span></button>
+    <button class="choice" type="button" data-iv="primerdia"><span class="badge b-teal">${img('comp')}</span><span><strong>Primer día de trabajo</strong><span class="sub">Presentarte y preguntar</span></span></button>
+    <button class="choice" type="button" id="toPay"><span class="badge b-teal">${img('monedero')}</span><span><strong>Pagar en una tienda</strong><span class="sub">Practica con monedas y billetes</span></span></button>
+    ${saved ? `<button class="choice" type="button" id="toMine"><span class="badge b-amber">${img('escribir')}</span><span><strong>Mis respuestas</strong><span class="sub">Repásalas antes de una entrevista</span></span></button>` : ''}
+  </div>
+  <h2 class="h">Los pasos de un sitio</h2><p class="note">Pon en orden los pasos de un sitio de Antes de ir.</p>
+  <div class="grid">${Object.keys(ps).filter(k => practiceRounds(ps[k].steps.length).length).map(k => `<button class="tile" type="button" data-pk="${k}">${ps[k].steps.find(x => x[2]) ? `<img class="pic photo" src="${ps[k].steps.find(x => x[2])[2]}" alt="">` : img(ps[k].img)}<b>${esc(ps[k].l)}</b></button>`).join('')}</div>`;
+  on('[data-iv]', b => go('interviewQ', {sc:b.dataset.iv, i:0, picks:{}, fails:0, start:Date.now()}));
+  el('toPay').addEventListener('click', () => go('pay', {round:0}));
+  if (el('toMine')) el('toMine').addEventListener('click', () => go('interviewMine'));
+  on('[data-pk]', b => go('practice', {k:b.dataset.pk, round:0, fails:0, start:Date.now()}));
+};
+
+/* ---------- Ficha «Necesito saber» ---------- */
+const FICHA_SECTIONS = [
+ {id:'com', t:'Cómo hablar conmigo', items:[['hablar','Hábleme despacio y con frases cortas.'],['escribir','Escríbamelo si es importante.'],['tiempo','Deme tiempo para contestar.'],['preguntar','Hágame una pregunta cada vez.'],['telefono','Prefiero mensajes a llamadas.']]},
+ {id:'sen', t:'Lo que me molesta', items:[['tapones','El ruido fuerte.'],['sol','La luz fuerte.'],['tocar','Que me toquen sin avisar.'],['oler','Los olores fuertes.'],['gente','Los sitios con mucha gente.']]},
+ {id:'ayu', t:'Lo que me ayuda', items:[['tranquilo','Estar en un sitio tranquilo.'],['auriculares','Usar cascos o auriculares.'],['gafas','Usar gafas de sol.'],['salaespera','Saber antes qué va a pasar.'],['descansar','Hacer pausas.']]}
+];
+const fichaText = (f, chosen) => [f.nombre ? 'Me llamo ' + f.nombre + '.' : '', ...chosen.map(([s, its]) => s.t + ':\n' + its.map(i => '- ' + i[1]).join('\n')), f.otras ? 'Otras cosas: ' + f.otras : '', f.contacto ? 'Mi persona de confianza: ' + f.contacto : ''].filter(Boolean).join('\n\n');
+/* Enviar un texto: menú de compartir del móvil si lo hay; si no, se copia */
+async function shareText(t, text, msgEl){
+  try { if (navigator.share){ await navigator.share({title:t, text}); msgEl.textContent = 'Enviado.'; return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); msgEl.textContent = 'Copiado. Pégalo en un mensaje, en un correo o en tus notas.'; }
+  catch(e){ msgEl.textContent = 'No se ha podido enviar. Prueba en otro navegador.'; }
+}
+const telOf = t => { const m = String(t).match(/\+?\d[\d\s.-]{7,}\d/); return m ? m[0].replace(/[\s.-]/g, '') : ''; };
+const getFicha = () => Object.assign({nombre:'', contacto:'', otras:'', sel:[], genero:''}, store.get('lf3-ficha', {}));
+SCREENS.ficha = () => {
+  const f = getFicha();
+  title('Mi ficha');
+  const empty = !f.nombre && !f.sel.length && !f.contacto;
+  if (empty){
+    current.say = 'Mi ficha. Aquí explicas lo que otras personas necesitan saber de ti. Pulsa rellenar mi ficha.';
+    screen.innerHTML = `<div class="sugg">${esc(tx({facil:'Aquí explicas lo que otras personas necesitan saber de ti.', claro:'Aquí explicas lo que otras personas necesitan saber de ti. La puedes enseñar en el médico o en el trabajo.', detalle:'Aquí explicas lo que otras personas necesitan saber de ti: cómo hablarte, qué te molesta y qué te ayuda. La puedes enseñar en el médico, en el trabajo o en una oficina.'}))}</div>
+    <div class="row">${adm(`<button class="btn primary" type="button" id="fEdit">${ICO.next}Rellenar mi ficha</button>`)}</div>`;
+  } else {
+    const chosen = FICHA_SECTIONS.map(s => [s, s.items.filter(it => f.sel.includes(s.id + ':' + it[0]))]).filter(x => x[1].length);
+    current.say = (f.nombre ? 'Me llamo ' + f.nombre + '. ' : '') + chosen.map(([s, its]) => s.t + ': ' + its.map(i => i[1]).join(' ')).join(' ') + (f.otras ? ' ' + f.otras : '') + (f.contacto ? ' Mi persona de confianza es ' + f.contacto + '.' : '');
+    screen.innerHTML = `<p class="lead">Enseña esta ficha cuando lo necesites.</p>
+    <div class="panel" style="gap:1.2rem">
+      ${f.nombre ? `<h2 class="t" style="font-size:2.2rem">Me llamo ${esc(f.nombre)}.</h2>` : ''}
+      ${chosen.map(([s, its]) => `<div><h3 style="margin:0 0 .5rem;font-size:1.4rem">${s.t}</h3><div class="plan">${its.map(i => `<div class="planitem">${img(i[0],'')}<p style="font-size:1.35rem;margin:0">${i[1]}</p></div>`).join('')}</div></div>`).join('')}
+      ${f.otras ? `<div><h3 style="margin:0 0 .5rem;font-size:1.4rem">Otras cosas</h3><p style="font-size:1.3rem;margin:0;color:var(--ink)">${esc(f.otras)}</p></div>` : ''}
+      ${f.contacto ? `<div><h3 style="margin:0 0 .5rem;font-size:1.4rem">Mi persona de confianza</h3><p style="font-size:1.5rem;margin:0;color:var(--ink);font-weight:700">${esc(f.contacto)}</p></div>` : ''}
+    </div>
+    <div class="row"><button class="btn primary" type="button" id="fSay">${ICO.say}Leer en voz alta</button><button class="btn" type="button" id="fShare">${ICO.share}Enviar mi ficha</button>${adm(`<button class="btn" type="button" id="fEdit">Cambiar mi ficha</button>`)}</div>
+    <p class="msg" id="fMsg" role="status"></p>`;
+    el('fSay').addEventListener('click', () => say(current.say));
+    el('fShare').addEventListener('click', () => shareText('Mi ficha', fichaText(f, chosen), el('fMsg')));
+  }
+  if (el('fEdit')) el('fEdit').addEventListener('click', () => go('fichaEdit'));
+};
+SCREENS.fichaEdit = () => {
+  const f = getFicha(); const sel = new Set(f.sel);
+  title('Mi ficha');
+  current.say = 'Escribe tu nombre. Después toca lo que es verdad para ti.';
+  screen.innerHTML = `<form id="fForm" class="settings" style="max-width:none">
+    <div class="set" style="display:block"><label for="fNombre"><b>¿Cómo te llamas?</b></label>
+      <input id="fNombre" class="field" type="text" autocomplete="given-name" value="${esc(f.nombre)}"></div>
+    <div class="set" style="display:block"><b>¿Cómo quieres que te nombremos?</b><p>Sirve para escribir bien palabras como «cansado» o «cansada».</p>
+      <div class="seg" role="group" aria-label="Cómo te nombramos" style="margin-top:.5rem">${[['h','Hombre: cansado'],['m','Mujer: cansada'],['','Las dos: cansado o cansada']].map(([g, n]) => `<button type="button" data-g="${g}" aria-pressed="${f.genero === g}">${n}</button>`).join('')}</div></div>
+    ${FICHA_SECTIONS.map(s => `<div><h2 style="margin:.5rem 0 .6rem;font-size:1.5rem">${s.t}</h2><p class="note" style="margin-bottom:.6rem">Toca lo que es verdad para ti.</p>
+      <div class="grid">${s.items.map(it => { const id = s.id + ':' + it[0]; return `<button class="tile" type="button" data-id="${id}" aria-pressed="${sel.has(id)}">${img(it[0])}<b style="font-size:1.15rem">${it[1]}</b></button>`; }).join('')}</div></div>`).join('')}
+    <div class="set" style="display:block"><label for="fOtras"><b>Otras cosas que quieres contar</b></label>
+      <textarea id="fOtras" class="field" rows="3">${esc(f.otras)}</textarea></div>
+    <div class="set" style="display:block"><label for="fContacto"><b>Tu persona de confianza</b><p>Nombre y teléfono. Saldrá también en la tarjeta de ayuda.</p></label>
+      <input id="fContacto" class="field" type="text" placeholder="Por ejemplo: Ana, mi hermana. 600 000 000" value="${esc(f.contacto)}"></div>
+    <div class="row"><button class="btn primary" type="submit">${ICO.check}Guardar mi ficha</button></div>
+  </form>`;
+  let genero = f.genero;
+  on('[data-g]', b => { genero = b.dataset.g; screen.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  on('[data-id]', b => { const id = b.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); b.setAttribute('aria-pressed', sel.has(id)); });
+  el('fForm').addEventListener('submit', e => {
+    e.preventDefault();
+    store.set('lf3-ficha', {nombre: el('fNombre').value.trim(), contacto: el('fContacto').value.trim(), otras: el('fOtras').value.trim(), sel: [...sel], genero});
+    back();
+  });
+};
+
+/* ---------- Zona calma ---------- */
+SCREENS.calm = () => {
+  title('Zona calma');
+  current.say = 'Zona calma. Respirar. Sonidos suaves. Los sentidos.';
+  screen.innerHTML = `${lead({facil:'Elige algo para estar más {tranquilo|tranquila}.', claro:'Elige algo para estar más {tranquilo|tranquila}. Puedes parar cuando quieras.', detalle:'Elige algo para estar más {tranquilo|tranquila}. Puedes parar cuando quieras. Nada tiene tiempo ni puntos.'})}
+  <div class="menu">
+    <button class="choice" type="button" data-go="breath"><span class="badge b-teal">${img('respirar')}</span><span><strong>Respirar</strong><span class="sub">5 respiraciones lentas</span></span></button>
+    <button class="choice" type="button" data-go="sounds"><span class="badge b-teal">${img('lluvia')}</span><span><strong>Sonidos suaves</strong><span class="sub">Tú eliges el volumen</span></span></button>
+    <button class="choice" type="button" data-go="senses"><span class="badge b-teal">${img('ver')}</span><span><strong>Los sentidos</strong><span class="sub">Fíjate en lo que te rodea</span></span></button>
+  </div>`;
+  on('[data-go]', b => go(b.dataset.go, b.dataset.go === 'sort' ? {} : undefined));
+};
+
+let audioCtx = null;
+const SOUNDS = [
+ {k:'lluvia', l:'Lluvia'}, {k:'mar', l:'Mar'}, {k:'musica', l:'Música suave'}
+];
+/* Sonidos sin cortes: cada sonido se genera para que el final empalme con el principio
+   y se reproduce en bucle exacto con Web Audio. Un <audio> silencioso en bucle mantiene
+   el sonido activo aunque la tablet esté en modo silencio. */
+const LOOP_S = 16, RATE = 22050;
+const sounds = {};
+let unlockEl = null;
+function genSound(kind){
+  const len = RATE * LOOP_S, X = RATE * 2, raw = new Float32Array(len + X);
+  if (kind === 'musica'){
+    const fr = [196, 247, 294, 392];
+    for (let i = 0; i < len; i++){ const t = i / RATE; let v = 0;
+      fr.forEach((f, j) => { v += Math.sin(2*Math.PI*f*t) * (0.6 + 0.4*Math.sin(2*Math.PI*t/8 + j*1.6)); });
+      raw[i] = v; }
+  } else if (kind === 'mar'){
+    let b = 0;
+    for (let i = 0; i < len + X; i++){ b = (b + 0.02*(Math.random()*2-1)) / 1.02; raw[i] = b; }
+    for (let i = 0; i < len + X; i++){ const t = i / RATE; raw[i] *= 0.3 + 0.7*Math.pow(Math.sin(Math.PI*t/8), 2); }
+  } else {
+    let p = 0;
+    for (let i = 0; i < len + X; i++){ const w = Math.random()*2-1; p = 0.7*p + 0.3*w; raw[i] = p; }
+    for (let k = 0; k < 440; k++){ const at = Math.floor(Math.random()*(len + X - 400)), a = 0.6 + Math.random()*0.8;
+      for (let j = 0; j < 400; j++) raw[at+j] += a * Math.exp(-j/60) * (Math.random()*2-1); }
+  }
+  const d = raw.subarray(0, len);
+  if (kind !== 'musica'){
+    /* Fundido cruzado: el trozo que sobra al final se mezcla con el principio, así el bucle no se nota */
+    for (let i = 0; i < X; i++){ const f = i / X; d[i] = d[i] * Math.sin(f*Math.PI/2) + raw[len+i] * Math.cos(f*Math.PI/2); }
+  }
+  let peak = 0; for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const out = new Float32Array(len); for (let i = 0; i < len; i++) out[i] = d[i] / peak * 0.85;
+  return out;
+}
+function silentWav(){
+  const n = 8000, bytes = new Uint8Array(44 + n*2), v = new DataView(bytes.buffer);
+  const wr = (o, str) => { for (let i = 0; i < str.length; i++) bytes[o+i] = str.charCodeAt(i); };
+  wr(0,'RIFF'); v.setUint32(4, 36 + n*2, true); wr(8,'WAVE'); wr(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32,2,true); v.setUint16(34,16,true); wr(36,'data'); v.setUint32(40, n*2, true);
+  let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return 'data:audio/wav;base64,' + btoa(s);
+}
+function setSound(k, lv, onFail){
+  try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ onFail(); return; }
+  if (!unlockEl){ unlockEl = new Audio(silentWav()); unlockEl.loop = true; }
+  if (lv){ const p = unlockEl.play(); if (p && p.catch) p.catch(() => {}); }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  let o = sounds[k];
+  if (lv && !o){
+    const data = genSound(k), buf = audioCtx.createBuffer(1, data.length, RATE);
+    buf.getChannelData(0).set(data);
+    const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const g = audioCtx.createGain(); g.gain.value = 0;
+    src.connect(g); g.connect(audioCtx.destination); src.start();
+    o = sounds[k] = {src, g};
+  }
+  if (!o) return;
+  o.g.gain.setTargetAtTime(lv / 5, audioCtx.currentTime, 0.3);
+  if (!lv){ delete sounds[k]; setTimeout(() => { try { o.src.stop(); } catch(e){} }, 1500);
+    if (!Object.keys(sounds).length && unlockEl) setTimeout(() => { if (!Object.keys(sounds).length) unlockEl.pause(); }, 1600); }
+}
+SCREENS.sounds = () => {
+  title('Sonidos suaves');
+  current.say = 'Sonidos suaves. Toca más o menos para cambiar el volumen.';
+  const level = {lluvia:0, mar:0, musica:0};
+  screen.innerHTML = `${lead({facil:'Toca + para subir y − para bajar.', claro:'Toca + para subir el volumen y − para bajarlo.', detalle:'Toca + para subir el volumen y − para bajarlo. Puedes mezclar varios sonidos. Al salir de esta pantalla, el sonido se para.'})}
+  <div class="plan">${SOUNDS.map(s => `<div class="planitem" style="grid-template-columns:88px minmax(0,1fr) auto">${img(s.k,'')}
+    <div><b>${s.l}</b><div class="level" style="margin-top:.5rem" id="lv-${s.k}" aria-hidden="true">${[1,2,3,4,5].map(() => '<i></i>').join('')}</div><p class="note" id="tx-${s.k}">Apagado</p></div>
+    <div class="row" style="gap:.6rem"><button class="sq" type="button" data-s="${s.k}" data-d="-1" aria-label="Bajar ${s.l}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="sq" type="button" data-s="${s.k}" data-d="1" aria-label="Subir ${s.l}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div></div>`).join('')}</div>
+  <div class="row"><button class="btn primary" type="button" id="stopAll">Parar todo</button></div>
+  <p class="note">Si no oyes nada, quita el modo silencio de la tablet y sube su volumen con los botones del lateral.</p>
+  <p class="msg" id="aMsg" role="status"></p>`;
+  const paint = k => { screen.querySelectorAll(`#lv-${k} i`).forEach((i, j) => i.classList.toggle('on', j < level[k])); el('tx-' + k).textContent = level[k] ? 'Volumen ' + level[k] + ' de 5' : 'Apagado'; };
+  const apply = k => setSound(k, level[k], () => { el('aMsg').textContent = 'La tablet no deja reproducir el sonido. Prueba a tocar + otra vez.'; });
+  on('[data-s]', b => { const k = b.dataset.s; level[k] = Math.max(0, Math.min(5, level[k] + +b.dataset.d)); paint(k); apply(k); });
+  const stopAll = () => { Object.keys(level).forEach(k => { level[k] = 0; if (el('lv-' + k)) paint(k); if (sounds[k]) setSound(k, 0, () => {}); }); };
+  el('stopAll').addEventListener('click', stopAll);
+  leaveHook = stopAll;
+};
+
+const SHAPES = {
+ circulo:{l:'Círculo', d:'<circle cx="50" cy="50" r="34"/>'},
+ cuadrado:{l:'Cuadrado', d:'<rect x="18" y="18" width="64" height="64" rx="6"/>'},
+ triangulo:{l:'Triángulo', d:'<path d="M50 14 L88 82 H12 Z"/>'}
+};
+const SHAPE_COLORS = ['#62B8B1', '#E7A33E', '#7BA7D9'];
+const shapeSvg = (k, col, size) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><g fill="${col || 'none'}" stroke="${col ? '#1d1d1b' : 'currentColor'}" stroke-width="${col ? 3 : 4}" stroke-dasharray="${col ? '' : '6 6'}" stroke-linejoin="round">${SHAPES[k].d}</g></svg>`;
+SCREENS.sort = st => {
+  if (!st.queue){ st.queue = shuffle(Object.keys(SHAPES).flatMap(k => SHAPE_COLORS.map(c => [k, c]))); st.done = {circulo:[], cuadrado:[], triangulo:[]}; }
+  title('Ordenar formas');
+  if (!st.queue.length){
+    current.say = 'Has ordenado todas las formas.';
+    screen.innerHTML = `<h2 class="t">Has ordenado todas las formas.</h2>
+    <div class="row"><button class="btn" type="button" id="again">Otra vez</button><button class="btn primary" type="button" id="toCalm">Zona calma${ICO.next}</button></div>`;
+    el('again').addEventListener('click', () => { current.arg = {}; render(); });
+    el('toCalm').addEventListener('click', () => back());
+    return;
+  }
+  const [k, col] = st.queue[0];
+  current.say = 'Pon el ' + SHAPES[k].l.toLowerCase() + ' en su caja.';
+  screen.innerHTML = `${lead({facil:'Toca la caja de esta forma.', claro:'Toca la caja donde va esta forma. No hay prisa.', detalle:'Mira la forma de arriba y toca la caja donde va. No hay prisa ni puntos.'})}
+  <div style="display:flex;justify-content:flex-start">${shapeSvg(k, col, 150)}</div>
+  <div class="options">${Object.keys(SHAPES).map(s => `<button class="opt" type="button" data-k="${s}" style="align-items:flex-start;color:var(--muted)">${shapeSvg(s, '', 64)}<b style="color:var(--ink)">${SHAPES[s].l}</b><span style="display:flex;gap:4px;flex-wrap:wrap">${st.done[s].map(c => shapeSvg(s, c, 26)).join('')}</span></button>`).join('')}</div>
+  <p class="msg" id="msg" role="status"></p>`;
+  on('.opt', b => {
+    if (b.dataset.k === k){ st.done[k].push(col); st.queue.shift(); render(); }
+    else { el('msg').textContent = 'Esa caja es para otra forma. Prueba otra.'; }
+  });
+};
+
+/* ---------- Dinero claro ---------- */
+const MONEY = [[10,'c10','10 céntimos'],[20,'c20','20 céntimos'],[50,'c50','50 céntimos'],[100,'e1','1 euro'],[200,'e2','2 euros'],[500,'e5','5 euros'],[1000,'e10','10 euros'],[2000,'e20','20 euros']];
+const eur = c => c % 100 ? (c / 100).toFixed(2).replace('.', ',') + '\u00a0€' : (settings.level === 'facil' ? (c / 100) + '\u00a0' + (c === 100 ? 'euro' : 'euros') : (c / 100) + '\u00a0€');
+const eurSay = c => { const e = Math.floor(c / 100), s = c % 100; return [e ? e + (e === 1 ? ' euro' : ' euros') : '', s ? s + ' céntimos' : ''].filter(Boolean).join(' con ') || '0 euros'; };
+/* Bandeja de dinero: tocar arriba añade, tocar abajo quita */
+function moneyPad(host, onChange){
+  const paid = [];
+  host.innerHTML = `<div class="money">${MONEY.map(m => `<button class="coin" type="button" data-c="${m[0]}" aria-label="Añadir ${m[2]}">${img(m[1],'')}</button>`).join('')}</div>
+  <p class="note" style="margin-top:.6rem">Lo que has puesto (toca una moneda o billete para quitarlo):</p>
+  <div class="tray" id="tray"></div>`;
+  const paint = () => {
+    host.querySelector('#tray').innerHTML = paid.length ? paid.map((c, i) => `<button class="coin small" type="button" data-i="${i}" aria-label="Quitar ${MONEY.find(m => m[0] === c)[2]}">${img(MONEY.find(m => m[0] === c)[1],'')}</button>`).join('') : '<span class="note">Nada todavía.</span>';
+    host.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { paid.splice(+b.dataset.i, 1); paint(); }));
+    onChange(paid.reduce((a, b) => a + b, 0));
+  };
+  host.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { paid.push(+b.dataset.c); paid.sort((a, b) => b - a); paint(); }));
+  paint();
+}
+SCREENS.money = () => SCREENS.piggy();
+const SHOP = [['pan','Una barra de pan',120],['leche','Un brik de leche',90],['cafe','Un café',150],['cine','Una entrada de cine',750]];
+SCREENS.pay = st => {
+  title('Practicar pagos');
+  if (st.round >= SHOP.length){
+    current.say = 'Has terminado la práctica.';
+    screen.innerHTML = `<h2 class="t">Has terminado la práctica.</h2><div class="row"><button class="btn" type="button" id="again">Otra vez</button><button class="btn primary" type="button" id="toMoney">Volver${ICO.next}</button></div>`;
+    el('again').addEventListener('click', () => { current.arg = {round:0}; render(); });
+    el('toMoney').addEventListener('click', () => back());
+    return;
+  }
+  const [k, name, price] = SHOP[st.round];
+  current.say = name + ' cuesta ' + eurSay(price) + '. Toca el dinero para pagar.';
+  screen.innerHTML = `${dots(SHOP.length, st.round)}
+  <div class="planitem" style="max-width:640px">${img(k,'')}<div><b>${name}</b><p style="font-size:1.8rem;font-weight:700;margin:.2rem 0 0">Cuesta ${eur(price)}</p></div></div>
+  <div id="pad"></div>
+  <div class="sugg" id="status" role="status"></div>
+  <div class="row"><button class="btn primary" type="button" id="payBtn" disabled style="opacity:.5">${ICO.check}Pagar</button></div>`;
+  let total = 0;
+  moneyPad(el('pad'), t => {
+    total = t;
+    const s = el('status'), b = el('payBtn');
+    if (t < price){ s.textContent = 'Has puesto ' + eur(t) + '. Faltan ' + eur(price - t) + '.'; b.disabled = true; b.style.opacity = '.5'; }
+    else { s.textContent = 'Has puesto ' + eur(t) + '.' + (t > price && settings.level !== 'facil' ? ' Te tienen que devolver ' + eur(t - price) + '.' : ''); b.disabled = false; b.style.opacity = ''; }
+  });
+  el('payBtn').addEventListener('click', () => {
+    const msg = total === price ? 'Correcto. Has pagado justo.' : 'Correcto. Te tienen que devolver ' + eur(total - price) + '.';
+    screen.innerHTML = `${dots(SHOP.length, st.round)}<h2 class="t">${msg}</h2>
+    <div class="row"><button class="btn primary" type="button" id="next">Siguiente${ICO.next}</button></div>`;
+    say(total === price ? msg : 'Correcto. Te tienen que devolver ' + eurSay(total - price) + '.');
+    el('next').addEventListener('click', () => { st.round++; render(); });
+  });
+};
+const defaultPiggy = () => ({huchas:[{id:'comida',l:'Comida',img:'comida',limit:4000,moves:[]},{id:'transporte',l:'Transporte',img:'bus',limit:1000,moves:[]},{id:'ocio',l:'Ocio',img:'ocio',limit:2000,moves:[]}]});
+const getPiggy = () => store.get('lf3-money', null) || defaultPiggy();
+const spentOf = h => h.moves.reduce((a, m) => a + m.c, 0);
+SCREENS.piggy = () => {
+  const P_ = getPiggy();
+  title('Mis huchas');
+  current.say = 'Mis huchas. ' + P_.huchas.map(h => h.l + ': te quedan ' + eurSay(Math.max(0, h.limit - spentOf(h)))).join('. ');
+  screen.innerHTML = `${lead({facil:'Lo que te queda esta semana.', claro:'Lo que te queda para gastar esta semana.', detalle:'Lo que te queda para gastar esta semana. Toca una hucha para apuntar un gasto o cambiar el límite.'})}
+  <div class="plan">${P_.huchas.map(h => { const sp = spentOf(h), left = h.limit - sp, pct = Math.min(100, Math.round(sp / h.limit * 100)); return `<button class="planitem" type="button" data-h="${h.id}" style="text-align:left;font:inherit;color:inherit;cursor:pointer">${img(h.img,'')}<div style="min-width:0"><b>${h.l}</b>
+    <p style="font-size:1.35rem">${left >= 0 ? 'Te quedan <b style="display:inline">' + eur(left) + '</b> de ' + eur(h.limit) : 'Has pasado el límite en <b style="display:inline">' + eur(-left) + '</b>'}</p>
+    <div class="track" style="margin-top:.5rem"><div class="fill" style="width:${pct}%;background:${left < 0 ? 'var(--amber)' : 'var(--teal)'}"></div></div></div></button>`; }).join('')}</div>
+  <div class="row"><button class="btn" type="button" id="newWeek">Empezar semana nueva</button></div><p class="note" id="wMsg" role="status"></p>`;
+  on('[data-h]', b => go('piggyItem', b.dataset.h));
+  let armed = false;
+  el('newWeek').addEventListener('click', () => {
+    if (!armed){ armed = true; el('newWeek').textContent = 'Toca otra vez para empezar'; el('wMsg').textContent = 'Los gastos de esta semana se borrarán. Los límites se quedan igual.'; return; }
+    const p = getPiggy(); p.huchas.forEach(h => h.moves = []); store.set('lf3-money', p); render();
+  });
+};
+SCREENS.piggyItem = id => {
+  const p = getPiggy(), h = p.huchas.find(x => x.id === id), sp = spentOf(h);
+  title(h.l);
+  current.say = h.l + '. Te quedan ' + eurSay(Math.max(0, h.limit - sp)) + '.';
+  const fmt = t => new Date(t).toLocaleString('es-ES', {weekday:'long', hour:'2-digit', minute:'2-digit'});
+  screen.innerHTML = `<div class="planitem" style="max-width:720px">${img(h.img,'')}<div><b>${h.l}</b><p style="font-size:1.35rem">Has gastado ${eur(sp)} de ${eur(h.limit)}.</p></div></div>
+  <div class="row"><button class="btn primary" type="button" id="addSpend">Apuntar un gasto</button></div>
+  <div class="set" style="max-width:720px"><div><b>Límite de la semana</b><p>${eur(h.limit)}</p></div>
+    ${adm(`<div class="row" style="gap:.6rem"><button class="sq" type="button" data-d="-500" aria-label="Bajar 5 euros"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="sq" type="button" data-d="500" aria-label="Subir 5 euros"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>`)}</div>
+  ${h.moves.length ? `<h2 style="margin:.5rem 0 0;font-size:1.4rem">Gastos de esta semana</h2><ul class="entries">${h.moves.slice().reverse().map(m => `<li><time>${fmt(m.at)}</time><span>${eur(m.c)}</span></li>`).join('')}</ul>` : '<p class="note">Todavía no has apuntado gastos esta semana.</p>'}`;
+  el('addSpend').addEventListener('click', () => go('spend', id));
+  on('[data-d]', b => { const q = getPiggy(); const x = q.huchas.find(y => y.id === id); x.limit = Math.max(500, x.limit + +b.dataset.d); store.set('lf3-money', q); render(); });
+};
+SCREENS.spend = id => {
+  const h = getPiggy().huchas.find(x => x.id === id);
+  title('Apuntar gasto');
+  current.say = '¿Cuánto has gastado en ' + h.l.toLowerCase() + '? Toca el dinero.';
+  screen.innerHTML = `<p class="lead">¿Cuánto has gastado en ${h.l.toLowerCase()}? Toca el dinero.</p>
+  <div id="pad"></div>
+  <div class="sugg" id="status" role="status"></div>
+  <div class="row"><button class="btn primary" type="button" id="goOn" disabled style="opacity:.5">Siguiente${ICO.next}</button></div>`;
+  let total = 0;
+  moneyPad(el('pad'), t => { total = t; el('status').textContent = 'Gasto: ' + eur(t); el('goOn').disabled = !t; el('goOn').style.opacity = t ? '' : '.5'; });
+  el('goOn').addEventListener('click', () => {
+    const left = h.limit - spentOf(h) - total;
+    const warn = left < 0;
+    current.say = (warn ? 'Atención. Con este gasto pasas tu límite en ' + eurSay(-left) + '. ' : 'Te quedarán ' + eurSay(left) + '. ') + '¿Lo apunto?';
+    screen.innerHTML = `<h2 class="t">Vas a apuntar ${eur(total)} en ${h.l.toLowerCase()}.</h2>
+    <div class="sugg" style="${warn ? 'border-color:var(--amber);background:var(--amber-soft)' : ''}">${warn ? 'Atención: con este gasto pasas tu límite en <b>' + eur(-left) + '</b>.' : 'Te quedarán <b>' + eur(left) + '</b> esta semana.'}</div>
+    <div class="row"><button class="btn primary" type="button" id="yes">${ICO.check}Sí, apuntar</button><button class="btn" type="button" id="no">No, volver</button></div>`;
+    el('yes').addEventListener('click', () => { const q = getPiggy(); q.huchas.find(y => y.id === id).moves.push({c: total, at: Date.now()}); store.set('lf3-money', q); back(); });
+    el('no').addEventListener('click', () => render());
+  });
+};
+
+/* ---------- Practicar los pasos de un sitio ---------- */
+const dots = (n, at) => `<div class="progress" aria-label="Ronda ${at+1} de ${n}">${Array.from({length:n},(_,i)=>`<span class="dot${i<at?' done':''}${i===at?' now':''}"></span>`).join('')}<span style="margin-left:.4rem">${at+1} de ${n}</span></div>`;
+const WORDS = ['primero', 'después', 'al final'];
+SCREENS.practice = st => {
+  const p = getPlaces()[st.k], rounds = practiceRounds(p.steps.length);
+  if (st.round >= rounds.length){ current = {name:'end', arg:{game:'Practicar: ' + p.l, fails:st.fails, start:st.start, k:st.k}}; return SCREENS.end(current.arg); }
+  const idx = rounds[st.round], n = idx.length, words = n === 2 ? ['primero', 'después'] : WORDS;
+  let pool = shuffle(idx.map((_, j) => j));
+  if (pool.every((v, j) => v === j)) pool.push(pool.shift());
+  let placed = 0;
+  const T = j => tx(p.steps[idx[j]][1]);
+  title('Practicar');
+  current.say = p.l + '. ¿Qué se hace primero?';
+  screen.innerHTML = `${rounds.length > 1 ? dots(rounds.length, st.round) : ''}
+  ${lead({facil:'Pon los pasos en orden.', claro:'Pon los pasos en orden. Toca primero el que va antes.', detalle:'Pon los pasos en orden. Toca primero el paso que va antes. No hay tiempo límite.'})}
+  <div class="slots" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${idx.map((_, j) => `<div class="slot" data-i="${j}"><span class="num">${j+1}</span></div>`).join('')}</div>
+  <p class="msg" id="msg" role="status">¿Qué se hace primero? Tócalo.</p>
+  <div class="pool" id="pool" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${pool.map(j => `<button class="opt" type="button" data-i="${j}">${stepPic(p, idx[j])}<b>${esc(T(j))}</b></button>`).join('')}</div>
+  <div class="row" id="nextRow" hidden><button class="btn primary" type="button" id="next">Siguiente${ICO.next}</button></div>`;
+  on('#pool .opt', b => {
+    if (b.disabled) return;
+    const j = +b.dataset.i;
+    if (j === placed){
+      const slot = screen.querySelector(`.slot[data-i="${j}"]`);
+      slot.classList.add('filled');
+      slot.innerHTML = `<span class="num">${j+1}</span>${stepPic(p, idx[j])}<b>${esc(T(j))}</b>`;
+      b.style.visibility = 'hidden'; b.disabled = true; placed++;
+      if (placed === n){
+        el('msg').textContent = 'Correcto. Está en orden.'; say('Correcto. ' + idx.map((_, x) => T(x)).join(' '));
+        el('pool').hidden = true; el('nextRow').hidden = false; el('next').focus();
+      } else {
+        el('msg').textContent = 'Correcto. ¿Qué va ' + words[placed] + '?'; say(T(j) + ' ¿Qué va ' + words[placed] + '?');
+      }
+    } else {
+      st.fails++;
+      el('msg').textContent = 'Ese paso va más tarde. Prueba otro.'; say('Ese paso va más tarde. Prueba otro.');
+    }
+  });
+  el('next').addEventListener('click', () => { st.round++; render(); });
+};
+
+SCREENS.end = res => {
+  title('Práctica terminada');
+  current.say = 'Has terminado la práctica. ¿Te ha gustado?';
+  const face = mouth => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/><circle cx="31" cy="19" r="1.5" fill="currentColor"/><path d="${mouth}"/></svg>`;
+  screen.innerHTML = `<h2 class="t">Has terminado la práctica.</h2>
+    <p class="lead">¿Te ha gustado? Si no quieres contestar, pulsa Volver.</p>
+    <div class="faces">
+      <button class="face" type="button" data-v="Sí" aria-pressed="false" style="color:var(--teal)">${face('M15 29q9 8 18 0')}<b>Sí</b></button>
+      <button class="face" type="button" data-v="Un poco" aria-pressed="false" style="color:var(--amber-ink)">${face('M16 31h16')}<b>Un poco</b></button>
+      <button class="face" type="button" data-v="No" aria-pressed="false" style="color:var(--muted)">${face('M15 33q9-7 18 0')}<b>No</b></button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="row">
+      <button class="btn" type="button" id="again">Practicar otra vez</button>
+      <button class="btn primary" type="button" id="toBack">Volver${ICO.next}</button>
+    </div>`;
+  let saved = null;
+  on('.face', b => {
+    screen.querySelectorAll('.face').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    const list = store.get('lf2-results', []);
+    const row = {fecha:new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}), juego:res.game, fallos:res.fails, minutos:Math.max(1, Math.round((Date.now()-res.start)/60000)), opinion:b.dataset.v};
+    if (saved !== null) list[saved] = row; else { list.push(row); saved = list.length - 1; }
+    store.set('lf2-results', list);
+    el('msg').textContent = 'Gracias.';
+  });
+  el('again').addEventListener('click', () => { current = res.sc ? {name:'interviewQ', arg:{sc:res.sc, i:0, picks:{}, fails:0, start:Date.now()}} : {name:'practice', arg:{k:res.k, round:0, fails:0, start:Date.now()}}; render(); });
+  el('toBack').addEventListener('click', back);
+};
+
+/* ---------- Ajustes ---------- */
+SCREENS.settings = () => {
+  title('Ajustes');
+  current.say = 'Ajustes. Nivel de texto. Voz. Leer al abrir. Movimiento. Letra grande. Apartados del inicio.';
+  const results = store.get('lf2-results', []), confuso = store.get('lf7-confuso', []);
+  screen.innerHTML = `<div class="settings">
+    <div class="set"><div><b>Nivel de texto</b><p>Cómo de largas son las explicaciones.</p></div>
+      <div class="seg" role="group" aria-label="Nivel de texto">
+        <button type="button" data-l="facil">Lectura fácil</button><button type="button" data-l="claro">Lenguaje claro</button><button type="button" data-l="detalle">Más detalle</button></div></div>
+    <div class="set"><div><b>Voz</b><p>El botón del altavoz lee la pantalla.</p></div><button class="toggle" type="button" id="tVoice"></button></div>
+    <div class="set"><div><b>Leer al abrir</b><p>Cada pantalla se lee sola al abrirla.</p></div><button class="toggle" type="button" id="tAuto"></button></div>
+    <div class="set"><div><b>Movimiento</b><p>Muestra el botón «Ver la acción» en Comunicar. Solo se mueve al pulsarlo.</p></div><button class="toggle" type="button" id="tMotion"></button></div>
+    <div class="set"><div><b>Letra grande</b><p>Todo el texto más grande.</p></div><button class="toggle" type="button" id="tBig"></button></div>
+    <h2 class="h">Apartados del inicio</h2><p class="note">Elige qué apartados salen en Inicio. Los que quites no se borran.</p>
+    <div class="set"><div><b>¿Cómo estás ahora?</b><p>El semáforo de arriba del inicio</p></div><button class="toggle" type="button" data-sec="sem"></button></div>
+    ${SECTIONS.map(x => `<div class="set"><div><b>${x.l}</b><p>${x.sub}</p></div><button class="toggle" type="button" data-sec="${x.id}"></button></div>`).join('')}
+    <section class="panel"><h2>Tus datos</h2><p>Todo lo que escribes se guarda solo en este aparato. No se envía a nadie.</p></section>
+    <section class="panel"><h2>Llevar la app en el móvil</h2>
+      <p>Abre este mismo enlace en el móvil. En el menú del navegador, elige «Añadir a pantalla de inicio» para tenerla como una app.</p>
+      <p>Para pasar tu ficha, tus sitios, tus huchas y tu día al móvil: pulsa «Enviar mis datos» aquí y mándatelo por mensaje o correo. En el móvil, pulsa «Recibir datos» y pega el texto.</p>
+      <div class="row"><button class="btn small" type="button" id="dOut">${ICO.share}Enviar mis datos</button><button class="btn small" type="button" id="dIn">Recibir datos</button></div>
+      <div id="dBox" hidden style="display:flex;flex-direction:column;gap:.6rem"><label for="dTxt"><b>Pega aquí el texto</b></label><textarea id="dTxt" class="field" rows="3"></textarea>
+        <div class="row"><button class="btn small primary" type="button" id="dLoad">Cargar datos</button></div></div>
+      <p class="msg" id="dMsg" role="status" style="font-size:1.1rem"></p></section>
+    <section class="panel" aria-labelledby="teamH">
+      <h2 id="teamH">Para quien acompaña</h2>
+      <p>Resultados de las prácticas y borrar datos. Mantén pulsado el botón 3 segundos para abrir.</p>
+      <button class="btn small hold" type="button" id="hold"><span class="hf"></span><span class="ht">Mantén pulsado para abrir</span></button>
+      <div id="teamBody" hidden style="display:flex;flex-direction:column;gap:.8rem">
+        <div class="set"><div><b>Modo persona de confianza</b><p>Esconde los botones para cambiar Mi día, los sitios, la ficha y los límites. Se abren manteniendo pulsado.</p></div><button class="toggle" type="button" id="tLock"></button></div>
+        <div class="set"><div><b>Modo prueba</b><p>Muestra abajo el botón «No lo entiendo». Apunta en qué pantalla se atasca la persona.</p></div><button class="toggle" type="button" id="tTest"></button></div>
+        <h3 style="margin:.4rem 0 0;font-size:1.2rem">«No lo entiendo»</h3>
+        ${confuso.length ? `<div class="scroll"><table><thead><tr><th>Fecha</th><th>Pantalla</th><th>Nivel de texto</th></tr></thead><tbody>${confuso.map(r => `<tr><td>${esc(r.fecha)}</td><td>${esc(r.pantalla)}</td><td>${esc(r.nivel)}</td></tr>`).join('')}</tbody></table></div>` : `<p>Todavía no se ha pulsado.</p>`}
+        <h3 style="margin:.4rem 0 0;font-size:1.2rem">Prácticas</h3>
+        <p>Prácticas terminadas en esta tablet: fecha, práctica, fallos, minutos y opinión.</p>
+        ${results.length ? `<div class="scroll"><table><thead><tr><th>Fecha</th><th>Práctica</th><th>Fallos</th><th>Min.</th><th>Opinión</th></tr></thead><tbody>${results.map(r=>`<tr><td>${esc(r.fecha)}</td><td>${esc(r.juego)}</td><td>${r.fallos}</td><td>${r.minutos}</td><td>${esc(r.opinion)}</td></tr>`).join('')}</tbody></table></div>` : `<p>Todavía no hay respuestas.</p>`}
+        <div class="row">
+          <button class="btn small" type="button" id="copyR"${results.length || confuso.length ?'':' disabled'}>Copiar respuestas</button>
+          <button class="btn small" type="button" id="clearR">Borrar todos los datos</button>
+        </div>
+        <p id="teamMsg" role="status"></p>
+      </div>
+    </section>
+    <section class="panel"><h2>Pictogramas</h2><p class="credit">${CREDIT} Uso no comercial.</p></section>
+  </div>`;
+  const paintSeg = () => screen.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === settings.level ? 'true' : 'false'));
+  paintSeg();
+  on('[data-l]', b => { settings.level = b.dataset.l; applySettings(); paintSeg(); });
+  const bind = (id, key) => {
+    const b = el(id);
+    const paint = () => { b.setAttribute('aria-pressed', settings[key] ? 'true' : 'false'); b.textContent = settings[key] ? 'Sí' : 'No'; };
+    paint();
+    b.addEventListener('click', () => { settings[key] = !settings[key]; applySettings(); paint(); });
+  };
+  bind('tVoice','voice'); bind('tAuto','autoread'); bind('tMotion','motion'); bind('tBig','big'); bind('tLock','lock'); bind('tTest','test');
+  screen.querySelectorAll('[data-sec]').forEach(b => {
+    const id = b.dataset.sec;
+    const paint = () => { const shown = !settings.hidden.includes(id); b.setAttribute('aria-pressed', shown); b.textContent = shown ? 'Sí' : 'No'; };
+    paint();
+    b.addEventListener('click', () => { settings.hidden = settings.hidden.includes(id) ? settings.hidden.filter(x => x !== id) : settings.hidden.concat(id); applySettings(); paint(); });
+  });
+  const KEYS = ['lf3-settings','lf2-body','lf3-ficha','lf3-money','lf4-places','lf5-day','lf6-iv','lf7-sem','lf2-results','lf7-confuso'];
+  el('dOut').addEventListener('click', () => {
+    const data = {}; KEYS.forEach(k => { const v = store.get(k, null); if (v !== null) data[k] = v; });
+    const code = 'LECTURAFACIL:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    shareText('Mis datos de A mi ritmo', code, el('dMsg'));
+  });
+  el('dIn').addEventListener('click', () => { el('dBox').hidden = false; el('dTxt').focus(); });
+  let loadArmed = false;
+  el('dLoad').addEventListener('click', () => {
+    const t = el('dTxt').value.trim(), i = t.indexOf('LECTURAFACIL:');
+    let data = null;
+    try { data = JSON.parse(decodeURIComponent(escape(atob(t.slice(i + 13).replace(/\s/g, ''))))); } catch(e){}
+    if (i < 0 || !data || typeof data !== 'object'){ el('dMsg').textContent = 'Ese texto no sirve. Copia el texto entero que te enviaste.'; return; }
+    if (!loadArmed){ loadArmed = true; el('dLoad').textContent = 'Toca otra vez para cargar'; el('dMsg').textContent = 'Tus datos de este aparato se cambiarán por los nuevos.'; return; }
+    let ok = true; KEYS.forEach(k => { if (k in data) ok = store.set(k, data[k]) && ok; });
+    if (!ok){ el('dMsg').textContent = 'No hay espacio para guardar todo. Prueba con menos fotos.'; return; }
+    location.reload();
+  });
+  /* Zona protegida: se abre al mantener pulsado (dedo, ratón o tecla) */
+  bindHold(el('hold'), () => { el('hold').hidden = true; el('teamBody').hidden = false; });
+  el('copyR').addEventListener('click', () => {
+    const txt = ['Fecha\tPráctica\tFallos\tMinutos\tOpinión', ...results.map(r => [r.fecha,r.juego,r.fallos,r.minutos,r.opinion].join('\t')), '', 'No lo entiendo', 'Fecha\tPantalla\tNivel', ...confuso.map(r => [r.fecha,r.pantalla,r.nivel].join('\t'))].join('\n');
+    try { navigator.clipboard.writeText(txt).then(() => el('teamMsg').textContent = 'Copiado. Puedes pegarlo en una hoja de cálculo.', () => el('teamMsg').textContent = 'No se ha podido copiar.'); } catch(e){ el('teamMsg').textContent = 'No se ha podido copiar.'; }
+  });
+  let armed = false;
+  el('clearR').addEventListener('click', () => {
+    if (!armed){ armed = true; el('clearR').textContent = 'Toca otra vez para borrar'; el('teamMsg').textContent = 'Se borrarán las respuestas, el registro de Cuerpo y energía, la ficha, las huchas, los sitios cambiados, Mi día, Mis respuestas, el semáforo y los «No lo entiendo».'; return; }
+    ['lf2-results','lf2-body','lf3-ficha','lf3-money','lf4-places','lf5-day','lf5-done','lf6-iv','lf7-sem','lf7-confuso'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); render();
+  });
+};
+
+applySettings();
+el('helpImg').src = IMG.ayudar;
+if (store.get('lf4-ok', false)) home(); else { current = {name:'intro'}; render(); }
+setTimeout(checkDay, 1500);
+</script>
