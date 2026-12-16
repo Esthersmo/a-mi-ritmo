@@ -320,6 +320,8 @@ img.photo{object-fit:cover;background:#E9E6DD}
   .coin{min-height:76px}
   .sugg{padding:1rem 1.1rem}
 }
+#title.vh + .sq{margin-left:auto}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 
 <div id="app">
@@ -667,12 +669,13 @@ el('noEnt').addEventListener('click', () => {
   const b = el('noEnt'); b.textContent = 'Apuntado'; b.disabled = true;
   setTimeout(() => { b.textContent = 'No lo entiendo'; b.disabled = false; }, 2500);
 });
-const title = t => { el('title').textContent = t; };
+/* hide: el título no se ve, pero lo leen los lectores de pantalla */
+const title = (t, hide) => { el('title').textContent = t; el('title').classList.toggle('vh', !!hide); };
 const on = (sel, fn) => screen.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
 
 /* ---------- Aviso de privacidad (solo la primera vez) ---------- */
 SCREENS.intro = () => {
-  title('A mi ritmo');
+  title('Bienvenida', true);
   const T = {facil:'Lo que escribes en esta app solo se guarda en esta tablet. No se envía a nadie.',
     claro:'Lo que escribes en esta app (tu ficha, tu registro, tus gastos y tus fotos) solo se guarda en esta tablet. No se envía a nadie.',
     detalle:'Lo que escribes en esta app (tu ficha, tu registro, tus gastos y tus fotos) solo se guarda en esta tablet. No se envía a nadie por internet. Si otra persona usa esta tablet, podrá verlo.'};
@@ -688,10 +691,10 @@ SCREENS.intro = () => {
 
 /* ---------- Inicio ---------- */
 SCREENS.home = () => {
-  title('A mi ritmo');
+  title('Inicio', true);
   const shown = SECTIONS.filter(x => !settings.hidden.includes(x.id));
   const LEAD = {facil:'¿Qué quieres hacer?', claro:'¿Qué quieres hacer? Toca una opción.', detalle:'¿Qué quieres hacer? Toca una opción. Para volver aquí, pulsa Inicio arriba.'};
-  current.say = 'A mi ritmo. Hola. ' + tx(LEAD) + ' ' + shown.map(x => x.l).join('. ');
+  current.say = 'Hola. ' + tx(LEAD) + ' ' + shown.map(x => x.l).join('. ');
   screen.innerHTML = `
   <div><h2 class="t">Hola.</h2>${lead(LEAD)}</div>
   ${settings.hidden.includes('sem') ? '' : `<div><h2 class="h" style="margin:0 0 .5rem">¿Cómo estás ahora?</h2><div class="sem" role="group" aria-label="¿Cómo estás ahora?">
