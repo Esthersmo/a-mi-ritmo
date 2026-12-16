@@ -374,6 +374,9 @@ const BODY = {
  tranquilo:{l:'Estoy bien',t:'Estoy bien.',s:{facil:'Sigue con tu día.',claro:'Estás bien. Sigue con lo que hacías.',detalle:'Estás bien. Sigue con lo que hacías. Puedes volver aquí cuando notes algo.'}}
 };
 const BODY_ORDER = Object.keys(BODY);
+/* Dibujo de cada apartado del cuerpo (si no está, se usa el de su nombre) */
+const BODY_IMG = {tranquilo:'contento'};
+const bodyImg = k => BODY_IMG[k] || k;
 
 const PLACES = {
  medico:{l:'Ir al médico',img:'csalud',
@@ -963,7 +966,7 @@ SCREENS.body = () => {
   current.say = tx(LEAD) + ' ' + BODY_ORDER.map(k => BODY[k].l).join('. ');
   screen.innerHTML = `<div class="headrow">${lead(LEAD)}
     <button class="btn small" type="button" id="toLog">Mi registro</button></div>
-  <div class="grid">${BODY_ORDER.map(k => `<button class="tile" type="button" data-k="${k}">${img(k)}<b>${BODY[k].l}</b></button>`).join('')}</div>`;
+  <div class="grid">${BODY_ORDER.map(k => `<button class="tile" type="button" data-k="${k}">${img(bodyImg(k))}<b>${BODY[k].l}</b></button>`).join('')}</div>`;
   on('.tile', b => go('bodyItem', b.dataset.k));
   el('toLog').addEventListener('click', () => go('log'));
 };
@@ -972,7 +975,7 @@ SCREENS.bodyItem = k => {
   title('Cuerpo y energía');
   current.say = tx(b.t) + ' ' + tx(b.s);
   screen.innerHTML = `<div class="detail">
-    <div class="stage">${img(k)}</div>
+    <div class="stage">${img(bodyImg(k))}</div>
     <div class="dtext">
       <h2>${esc(tx(b.t))}</h2>
       <div class="sugg">${esc(tx(b.s))}</div>
@@ -999,7 +1002,7 @@ SCREENS.log = () => {
   const max = Math.max(1, ...counts.map(c => c[1]));
   const fmt = t => new Date(t).toLocaleString('es-ES', {weekday:'long', hour:'2-digit', minute:'2-digit'});
   screen.innerHTML = `${lead({facil:'Lo que has apuntado esta semana.', claro:'Lo que has apuntado en los últimos 7 días. Solo se guarda en esta tablet.', detalle:'Lo que has apuntado en los últimos 7 días. Te puede ayudar a ver si algo se repite. Solo se guarda en esta tablet.'})}
-  ${counts.length ? `<div class="bars">${counts.map(([k,n]) => `<div class="barrow">${img(k,'')}<span>${BODY[k].l}</span><div class="track"><div class="fill" style="width:${Math.round(n/max*100)}%"></div></div><span class="n">${n}</span></div>`).join('')}</div>
+  ${counts.length ? `<div class="bars">${counts.map(([k,n]) => `<div class="barrow">${img(bodyImg(k),'')}<span>${BODY[k].l}</span><div class="track"><div class="fill" style="width:${Math.round(n/max*100)}%"></div></div><span class="n">${n}</span></div>`).join('')}</div>
   <h2 style="margin:.5rem 0 0;font-size:1.4rem">Últimas veces</h2>
   <ul class="entries">${week.slice(-8).reverse().map(e => `<li>${img(e.k,'')}<time>${fmt(e.at)}</time><span>${BODY[e.k].l}</span></li>`).join('')}</ul>`
   : `<div class="sugg">Todavía no has apuntado nada. Cuando notes algo, entra en Cuerpo y energía y pulsa «Apuntar en mi registro».</div>`}
