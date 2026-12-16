@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Inicio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -693,12 +694,12 @@ SCREENS.home = () => {
   const LEAD = {facil:'¿Qué quieres hacer?', claro:'¿Qué quieres hacer? Toca una opción.', detalle:'¿Qué quieres hacer? Toca una opción. Para volver aquí, pulsa Inicio arriba.'};
   current.say = 'Hola. ' + tx(LEAD) + ' ' + shown.map(x => x.l).join('. ');
   screen.innerHTML = `
-  <div><h2 class="t">Hola.</h2>${lead(LEAD)}</div>
+  <h2 class="t">Hola.</h2>
   ${settings.hidden.includes('sem') ? '' : `<div><h2 class="h" style="margin:0 0 .5rem">¿Cómo estás ahora?</h2><div class="sem" role="group" aria-label="¿Cómo estás ahora?">
     <button type="button" data-s="verde">${LAMP.verde}Estoy bien</button><button type="button" data-s="ambar">${LAMP.ambar}Me cuesta</button><button type="button" data-s="rojo">${LAMP.rojo}Necesito ayuda</button></div>
     <p class="msg" id="semMsg" role="status" style="font-size:1.15rem;margin-top:.4rem"></p></div>`}
   ${shown.some(x => x.id === 'day') ? homeDayCard() : ''}
-  ${shown.length ? `<div class="menu">${shown.map(x => `<button class="choice" type="button" data-go="${x.id}"><span class="badge b-teal"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ico}</svg></span><span><strong>${x.l}</strong><span class="sub">${x.sub}</span></span></button>`).join('')}</div>`
+  ${shown.length ? `<div>${lead(LEAD)}</div><div class="menu">${shown.map(x => `<button class="choice" type="button" data-go="${x.id}"><span class="badge b-teal"><svg viewBox="0 0 24 24" aria-hidden="true">${x.ico}</svg></span><span><strong>${x.l}</strong><span class="sub">${x.sub}</span></span></button>`).join('')}</div>`
    : `<div class="sugg">No hay apartados. Puedes elegirlos en Ajustes.</div>`}
   <p class="credit">${CREDIT}</p>`;
   on('[data-go]', b => go(b.dataset.go));
