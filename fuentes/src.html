@@ -1386,10 +1386,10 @@ const semLog = c => { const l = store.get('lf7-sem', []); l.push({c, at: Date.no
 function helpMsgBlock(urgent){
   const f = getFicha(), tel = telOf(f.contacto);
   const msg = (f.nombre ? 'Hola, soy ' + f.nombre + '. ' : 'Hola. ') + (urgent ? 'Necesito ayuda ahora. ¿Me puedes llamar?' : 'Hoy me está costando. ¿Podemos hablar un rato?');
-  if (!f.contacto) return `<div class="sugg">Si escribes tu persona de confianza en Mi ficha, desde aquí podrás enviarle un mensaje.</div>`;
+  if (!f.contacto) return `<div class="sugg">Si escribes tu persona de confianza en Mi ficha, desde aquí podrás enviarle un WhatsApp.</div>`;
   return `<div class="panel"><b style="font-size:1.3rem">Avisar a ${esc(f.contacto)}</b><p style="font-size:1.2rem;color:var(--ink)">Mensaje: «${esc(msg)}»</p>
-    <div class="row">${tel ? `<a class="btn primary" href="sms:${tel}?&body=${encodeURIComponent(msg)}" target="_top" style="text-decoration:none">${ICO.share}Enviar mensaje</a><a class="btn" href="tel:${tel}" target="_top" style="text-decoration:none">${ICO.phone}Llamar</a>`
-      : `<button class="btn primary" type="button" id="semShare">${ICO.share}Enviar mensaje</button>`}</div><p class="msg" id="semShareMsg" role="status" style="font-size:1.1rem"></p></div>`;
+    <div class="row">${tel ? `<a class="btn primary" href="https://wa.me/${waOf(tel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="text-decoration:none">${ICO.share}Enviar por WhatsApp</a><a class="btn" href="tel:${tel}" target="_top" style="text-decoration:none">${ICO.phone}Llamar</a>`
+      : `<a class="btn primary" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="text-decoration:none">${ICO.share}Enviar por WhatsApp</a>`}</div><p class="msg" id="semShareMsg" role="status" style="font-size:1.1rem"></p></div>`;
 }
 const bindHelpMsg = urgent => { if (el('semShare')){ const f = getFicha(); el('semShare').addEventListener('click', () => shareText('Aviso', (f.nombre ? 'Hola, soy ' + f.nombre + '. ' : 'Hola. ') + (urgent ? 'Necesito ayuda ahora. ¿Me puedes llamar?' : 'Hoy me está costando. ¿Podemos hablar un rato?'), el('semShareMsg'))); } };
 SCREENS.semAmber = () => {
@@ -1481,6 +1481,8 @@ async function shareText(t, text, msgEl){
   try { await navigator.clipboard.writeText(text); msgEl.textContent = 'Copiado. Pégalo en un mensaje, en un correo o en tus notas.'; }
   catch(e){ msgEl.textContent = 'No se ha podido enviar. Prueba en otro navegador.'; }
 }
+/* Número para WhatsApp: sin +, con prefijo de país (España 34 si tiene 9 cifras) */
+const waOf = tel => { let n = String(tel).replace(/^\+/, '').replace(/^00/, ''); if (/^[6789]\d{8}$/.test(n)) n = '34' + n; return n; };
 const telOf = t => { const m = String(t).match(/\+?\d[\d\s.-]{7,}\d/); return m ? m[0].replace(/[\s.-]/g, '') : ''; };
 const getFicha = () => Object.assign({nombre:'', contacto:'', otras:'', sel:[], genero:''}, store.get('lf3-ficha', {}));
 SCREENS.ficha = () => {
