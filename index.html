@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <meta charset="utf-8">
-<title>A mi ritmo</title>
+<title>Inicio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -332,7 +332,7 @@ img.photo{object-fit:cover;background:#E9E6DD}
     <button class="nav" id="btnHome" type="button" hidden aria-label="Inicio">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Inicio</span>
     </button>
-    <h1 id="title">A mi ritmo</h1>
+    <h1 id="title">Inicio</h1>
     <button class="sq" id="btnSay" type="button" aria-label="Escuchar esta pantalla">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
     </button>
@@ -679,9 +679,9 @@ SCREENS.intro = () => {
   const T = {facil:'Lo que escribes en esta app solo se guarda en esta tablet. No se envía a nadie.',
     claro:'Lo que escribes en esta app (tu ficha, tu registro, tus gastos y tus fotos) solo se guarda en esta tablet. No se envía a nadie.',
     detalle:'Lo que escribes en esta app (tu ficha, tu registro, tus gastos y tus fotos) solo se guarda en esta tablet. No se envía a nadie por internet. Si otra persona usa esta tablet, podrá verlo.'};
-  current.say = 'Hola. Te damos la bienvenida a A mi ritmo. ' + tx(T) + ' Puedes borrar tus datos en Ajustes.';
+  current.say = 'Hola. Te damos la bienvenida. ' + tx(T) + ' Puedes borrar tus datos en Ajustes.';
   screen.innerHTML = `<h2 class="t">Hola.</h2>
-  <p class="lead">Te damos la bienvenida a A mi ritmo.</p>
+  <p class="lead">Te damos la bienvenida.</p>
   <div class="sugg">${esc(tx(T))}</div>
   <p class="lead">Puedes borrar tus datos en Ajustes.</p>
   <div class="row"><button class="btn primary" type="button" id="iOk">${ICO.check}Entendido</button><button class="btn" type="button" id="iSay">${ICO.say}Escuchar</button></div>`;
@@ -2041,7 +2041,7 @@ SCREENS.settings = () => {
   el('dOut').addEventListener('click', () => {
     const data = {}; KEYS.forEach(k => { const v = store.get(k, null); if (v !== null) data[k] = v; });
     const code = 'LECTURAFACIL:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-    shareText('Mis datos de A mi ritmo', code, el('dMsg'));
+    shareText('Mis datos', code, el('dMsg'));
   });
   el('dIn').addEventListener('click', () => { el('dBox').hidden = false; el('dTxt').focus(); });
   let loadArmed = false;
