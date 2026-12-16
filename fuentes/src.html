@@ -405,9 +405,88 @@ const PLACES = {
    ['bajar','Me paso de parada','Baja en la siguiente parada. Pide ayuda para volver.'],
    ['auriculares','Hay mucho ruido','Ponte los auriculares.'],
    ['telefono','Me pierdo','Llama a tu persona de confianza.'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]},
+ super:{l:'Hacer la compra',img:'super',
+  facts:[['Ruido',2,'Medio'],['Gente',2,'Más por la tarde'],['Tiempo','','20 a 40 minutos']],
+  bring:['lista','monedero','bolsa','llaves','telefono'],
+  steps:[
+   ['lista',{facil:'Haz la lista de la compra.',claro:'En casa, escribe la lista de la compra.',detalle:'En casa, mira qué te falta y escribe la lista de la compra. Coge la bolsa y el dinero.'}],
+   ['super',{facil:'Ve al supermercado.',claro:'Ve al supermercado y entra.',detalle:'Ve al supermercado. Al entrar, coge una cesta o un carro si lo necesitas.'}],
+   ['comprar',{facil:'Coge lo de tu lista.',claro:'Busca las cosas de tu lista y cógelas.',detalle:'Busca las cosas de tu lista. Mira los carteles de los pasillos. Si no encuentras algo, pregunta.'}],
+   ['cajera',{facil:'Ve a la caja.',claro:'Ve a la caja y espera tu turno.',detalle:'Ve a la caja. Espera tu turno en la fila. Pon las cosas en la cinta.'}],
+   ['pagotarj',{facil:'Paga.',claro:'Paga con dinero o con tarjeta.',detalle:'Paga con dinero o con tarjeta. Coge el tique y las vueltas.'}],
+   ['bolsa',{facil:'Guarda la compra en la bolsa.',claro:'Guarda la compra en la bolsa y vuelve a casa.',detalle:'Guarda la compra en la bolsa. Vuelve a casa y guarda lo que va en la nevera.'}]],
+  planB:[
+   ['preguntar','No encuentro algo','Pregunta a una persona que trabaja allí.'],
+   ['gente','Hay mucha gente','Ve otro día a primera hora. Suele haber menos gente.'],
+   ['monedero','No me llega el dinero','Deja alguna cosa. Di: «Esto no me lo llevo».'],
+   ['nervioso','Me pongo {nervioso|nerviosa}','Respira despacio. Usa el botón Respirar.','breath'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]},
+ farmacia:{l:'Ir a la farmacia',img:'farmacia',
+  facts:[['Ruido',1,'Poco'],['Gente',1,'Poca'],['Tiempo','','10 minutos']],
+  bring:['tarjeta','receta','monedero','llaves','telefono'],
+  steps:[
+   ['tarjeta',{facil:'Coge la tarjeta sanitaria.',claro:'Coge la tarjeta sanitaria y la receta, si la tienes.',detalle:'Coge la tarjeta sanitaria. Si el médico te dio una receta en papel, cógela también.'}],
+   ['farmacia',{facil:'Ve a la farmacia.',claro:'Ve a la farmacia y entra.',detalle:'Ve a la farmacia. Busca la cruz verde encendida en la calle.'}],
+   ['turno',{facil:'Espera tu turno.',claro:'Coge número si hay. Espera tu turno.',detalle:'Si hay una máquina de números, coge uno. Espera tu turno.'}],
+   ['receta',{facil:'Da la tarjeta y di qué necesitas.',claro:'Da la tarjeta sanitaria y di qué medicina necesitas.',detalle:'Da la tarjeta sanitaria. Di qué medicina necesitas o para qué es. Puedes enseñar una nota escrita.'}],
+   ['pagotarj',{facil:'Paga.',claro:'Paga la medicina.',detalle:'Paga la medicina con dinero o con tarjeta. Pregunta si tienes dudas sobre cómo tomarla.'}],
+   ['medicinas',{facil:'Guarda la medicina.',claro:'Vuelve a casa y guarda la medicina.',detalle:'Vuelve a casa. Guarda la medicina en su sitio, lejos del calor.'}]],
+  planB:[
+   ['hablar','No sé cómo tomarla','Pregunta: «¿Cuándo me la tengo que tomar?».'],
+   ['medicinas','No tienen la medicina','Pregunta cuándo llega. Puedes volver otro día.'],
+   ['nervioso','Me pongo {nervioso|nerviosa}','Respira despacio. Usa el botón Respirar.','breath'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]},
+ cine:{l:'Ir al cine',img:'cine',
+  facts:[['Ruido',3,'Alto en la película'],['Gente',2,'Más el fin de semana'],['Tiempo','','2 horas']],
+  bring:['entrada','monedero','telefono','tapones','agua'],
+  steps:[
+   ['entrada',{facil:'Compra la entrada.',claro:'Compra la entrada en la taquilla o en el móvil.',detalle:'Compra la entrada en la taquilla o en el móvil. Mira la hora y el número de sala.'}],
+   ['entrar',{facil:'Enseña la entrada.',claro:'En la puerta, enseña la entrada.',detalle:'En la puerta de las salas, enseña la entrada. Te dirán cuál es tu sala.'}],
+   ['butaca',{facil:'Busca tu asiento.',claro:'Entra en tu sala y busca tu asiento.',detalle:'Entra en tu sala. Busca tu fila y tu número de asiento. Están en la entrada.'}],
+   ['silencio',{facil:'Pon el móvil en silencio.',claro:'Pon el móvil en silencio y habla bajito.',detalle:'Pon el móvil en silencio. Durante la película, habla bajito o no hables.'}],
+   ['pelicula',{facil:'Mira la película.',claro:'Siéntate y mira la película.',detalle:'Siéntate y mira la película. Si el sonido está muy alto, ponte los tapones.'}],
+   ['salir',{facil:'Sal del cine.',claro:'Cuando termine, sal despacio.',detalle:'Cuando termine, espera a que se enciendan las luces y sal despacio.'}]],
+  planB:[
+   ['tapones','El sonido está muy alto','Ponte los tapones. Puedes salir un momento.'],
+   ['butaca','Hay alguien en mi asiento','Enseña tu entrada. Di: «Perdona, este es mi asiento».'],
+   ['vater','Necesito ir al baño','Sal despacio, ve al baño y vuelve a tu asiento.'],
+   ['nervioso','Me pongo {nervioso|nerviosa}','Respira despacio. Usa el botón Respirar.','breath'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]},
+ cafeteria:{l:'Tomar algo en una cafetería',img:'cafeteria',
+  facts:[['Ruido',2,'Medio'],['Gente',2,'Más a media mañana'],['Tiempo','','20 a 30 minutos']],
+  bring:['monedero','llaves','telefono'],
+  steps:[
+   ['entrar',{facil:'Entra en la cafetería.',claro:'Entra en la cafetería y saluda.',detalle:'Entra en la cafetería y saluda. Mira si hay una mesa libre.'}],
+   ['mesa',{facil:'Siéntate en una mesa.',claro:'Busca una mesa libre y siéntate.',detalle:'Busca una mesa libre y siéntate. Si prefieres, puedes pedir en la barra.'}],
+   ['camarero',{facil:'Pide lo que quieres.',claro:'Cuando venga el camarero, pide lo que quieres.',detalle:'Cuando venga el camarero, pide lo que quieres. Por ejemplo: «Un café con leche, por favor».'}],
+   ['cafe',{facil:'Toma tu bebida.',claro:'Espera y toma tu bebida tranquilamente.',detalle:'Espera a que te lo traigan. Toma tu bebida tranquilamente.'}],
+   ['tique',{facil:'Pide la cuenta.',claro:'Cuando termines, pide la cuenta.',detalle:'Cuando termines, levanta la mano y di: «¿Me cobras, por favor?».'}],
+   ['pagotarj',{facil:'Paga y despídete.',claro:'Paga y despídete.',detalle:'Paga con dinero o con tarjeta. Despídete al salir.'}]],
+  planB:[
+   ['gente','No hay mesa libre','Pide en la barra o ve a otra cafetería.'],
+   ['tapones','Hay mucho ruido','Busca una mesa en una esquina o fuera.'],
+   ['hablar','Me traen otra cosa','Di: «Perdona, yo había pedido otra cosa».'],
+   ['nervioso','Me pongo {nervioso|nerviosa}','Respira despacio. Usa el botón Respirar.','breath'],
+   ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]},
+ metro:{l:'Ir en metro o en tren',img:'metro',
+  facts:[['Ruido',3,'Alto'],['Gente',3,'Mucha a primera hora'],['Tiempo','','Mira el horario']],
+  bring:['billtren','llaves','telefono','auriculares'],
+  steps:[
+   ['estacion',{facil:'Ve a la estación.',claro:'Ve a la estación y entra.',detalle:'Ve a la estación. Mira en el mapa qué línea tienes que coger y en qué parada bajas.'}],
+   ['billtren',{facil:'Compra o pasa el billete.',claro:'Compra el billete y pásalo por la entrada.',detalle:'Compra el billete en la máquina o usa tu tarjeta. Pásalo por la entrada para que se abra.'}],
+   ['parada',{facil:'Espera en el andén.',claro:'Ve al andén de tu dirección y espera.',detalle:'Busca los carteles de tu línea y tu dirección. Espera en el andén detrás de la línea.'}],
+   ['subir',{facil:'Sube.',claro:'Deja salir a la gente y sube.',detalle:'Cuando lleguen, deja salir primero a la gente. Después sube.'}],
+   ['metro',{facil:'Cuenta las paradas.',claro:'Mira o escucha el nombre de cada parada.',detalle:'Mira la pantalla o escucha el nombre de cada parada. Así sabes cuándo es la tuya.'}],
+   ['salir',{facil:'Baja y sal.',claro:'Baja en tu parada y busca la salida.',detalle:'Baja en tu parada. Sigue los carteles de salida.'}]],
+  planB:[
+   ['gente','Va muy lleno','Espera al siguiente. Suele llegar pronto.'],
+   ['bajar','Me paso de parada','Baja en la siguiente. Coge otro en dirección contraria.'],
+   ['auriculares','Hay mucho ruido','Ponte los auriculares.'],
+   ['telefono','Me pierdo','Pregunta a una persona que trabaja allí o llama a tu persona de confianza.'],
    ['ayudar','Necesito ayuda','Enseña la tarjeta de ayuda.','help']]}
 };
-const BRING_L = {tarjeta:'Tarjeta sanitaria',llaves:'Llaves',telefono:'Móvil',agua:'Agua',tapones:'Tapones',billete:'Billete o tarjeta',auriculares:'Auriculares'};
+const BRING_L = {tarjeta:'Tarjeta sanitaria',llaves:'Llaves',telefono:'Móvil',agua:'Agua',tapones:'Tapones',billete:'Billete o tarjeta',auriculares:'Auriculares',lista:'Lista de la compra',monedero:'Dinero o tarjeta',bolsa:'Bolsa',receta:'Receta',entrada:'Entrada',billtren:'Billete de metro o tren'};
 
 const PLANB_DEFAULT = [
  ['tapones','Hay mucho ruido','Ponte los tapones o los cascos. Puedes salir fuera un momento.'],
@@ -902,7 +981,8 @@ SCREENS.breath = () => {
 };
 
 /* ---------- Antes de ir (se puede cambiar y añadir sitios) ---------- */
-const getPlaces = () => store.get('lf4-places', null) || clone(PLACES);
+/* Sitios guardados + sitios de ejemplo nuevos que aún no estaban */
+const getPlaces = () => { const st = store.get('lf4-places', null); if (!st) return clone(PLACES); Object.keys(PLACES).forEach(k => { if (!st[k]) st[k] = clone(PLACES[k]); }); return st; };
 const stepPic = (p, i, cls='pic') => p.steps[i][2] ? `<img class="${cls} photo" src="${p.steps[i][2]}" alt="Foto del paso ${i+1}">` : img(p.steps[i][0], cls);
 const practiceRounds = n => { if (n < 2) return []; if (n <= 3) return [[...Array(n).keys()]]; const r = []; for (let a = 0; a + 3 <= n; a += 3) r.push([a, a+1, a+2]); if (n % 3) r.push([n-3, n-2, n-1]); return r; };
 SCREENS.places = () => {
